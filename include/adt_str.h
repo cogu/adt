@@ -225,13 +225,33 @@ void adt_str_prepend_bstr(adt_str_t *self, const uint8_t *pBegin, const uint8_t 
 void adt_str_prepend_cstr(adt_str_t *self, const char *cstr);
 
 /**
- * \brief Appends a single character or byte to the end of the string.
+ * \brief Appends a single raw byte (0..255) to the end of the string.
+ *
+ * This is a single-byte append API and must not be used for Unicode code points
+ * above U+00FF. Use adt_str_push_code_point() to encode and append a Unicode
+ * scalar value as UTF-8.
  *
  * \param self Pointer to the string.
- * \param c Character or byte to append.
+ * \param c Byte value to append (0..255).
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
 adt_error_t adt_str_push(adt_str_t *self, const int c);
+
+/**
+ * \brief Encodes a Unicode scalar value as UTF-8 and appends it to the string.
+ *
+ * Accepts valid Unicode scalar values in U+0000..U+D7FF and U+E000..U+10FFFF.
+ * Rejects UTF-16 surrogates (U+D800..U+DFFF) and values above U+10FFFF with
+ * ADT_INVALID_ARGUMENT_ERROR. Preserves ADT_STR_ENCODING_ASCII for code points
+ * through U+007F and updates the encoding to ADT_STR_ENCODING_UTF8 when a
+ * multibyte sequence is appended. Reserves space before modifying the string
+ * so the append is atomic on allocation failure.
+ *
+ * \param self Pointer to the string.
+ * \param code_point Unicode scalar value to encode and append.
+ * \return ADT_NO_ERROR on success, or an error code on failure.
+ */
+adt_error_t adt_str_push_code_point(adt_str_t *self, uint32_t code_point);
 
 /**
  * \brief Removes and returns the last character or byte from the string.
@@ -417,6 +437,7 @@ int adt_str_vlt(const void *a, const void *b);
 #ifdef UNIT_TEST
 adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *strBuf, int32_t maxBufLen, int32_t *strLen);
 int32_t adt_utf8_readCodePoint(const uint8_t *strBuf, int32_t bufLen, int *codePoint);
+void adt_str_test_fail_next_alloc(bool enable);
 #endif
 
 #ifdef __cplusplus

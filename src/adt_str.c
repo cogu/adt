@@ -55,6 +55,14 @@ static int adt_str_lt_utf8(const adt_str_t *self, const adt_str_t *other);
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE VARIABLES
 //////////////////////////////////////////////////////////////////////////////
+#ifdef UNIT_TEST
+static bool m_fail_next_alloc = false;
+
+void adt_str_test_fail_next_alloc(bool enable)
+{
+   m_fail_next_alloc = enable;
+}
+#endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTIONS
@@ -240,25 +248,32 @@ adt_error_t adt_str_set(adt_str_t *self, const adt_str_t* other)
    {
       retval = ADT_INVALID_ARGUMENT_ERROR;
    }
-   else
+   else if (self != other)
    {
       int32_t s32Size = other->s32Cur;
-      if (s32Size > 0)
+      if (s32Size == 0)
+      {
+         adt_str_clear(self);
+      }
+      else
       {
          if (other->pAlloc == NULL)
          {
             return ADT_INVALID_ARGUMENT_ERROR;
          }
-         adt_error_t result;
-         adt_str_reset(self);
-         result = adt_str_reserve(self, s32Size);
+         adt_error_t result = adt_str_reserve(self, s32Size);
          if (result == ADT_NO_ERROR)
          {
             assert(self->pAlloc != NULL);
             assert(self->s32Size > s32Size);
-            memcpy(self->pAlloc, other->pAlloc, s32Size);
+            memcpy(self->pAlloc, other->pAlloc, (size_t) s32Size);
             self->s32Cur = s32Size;
             self->encoding = other->encoding;
+            self->last_error = ADT_NO_ERROR;
+         }
+         else
+         {
+            retval = result;
          }
       }
    }
@@ -278,23 +293,43 @@ adt_error_t adt_str_set_bstr(adt_str_t *self, const uint8_t *pBegin, const uint8
    }
    else
    {
-      int32_t bufLen = (int32_t) (pEnd-pBegin);
-      if (bufLen > 0)
+      ptrdiff_t diff = pEnd - pBegin;
+      if (diff > (ptrdiff_t) (INT32_MAX - 1))
       {
-         adt_error_t result;
+         return ADT_ARRAY_TOO_LARGE_ERROR;
+      }
+      int32_t bufLen = (int32_t) diff;
+      if (bufLen == 0)
+      {
+         adt_str_clear(self);
+      }
+      else
+      {
          int32_t strSize = 0;
          adt_str_encoding_t encoding = adt_utf8_checkEncodingAndSize(pBegin, bufLen, &strSize);
-         adt_str_reset(self);
-         if (strSize > 0)
+         if ( (encoding != ADT_STR_ENCODING_ASCII) && (encoding != ADT_STR_ENCODING_UTF8) )
          {
-            result = adt_str_reserve(self, strSize);
+            retval = ADT_UNKNOWN_ENCODING_ERROR;
+         }
+         else if (strSize == 0)
+         {
+            adt_str_clear(self);
+         }
+         else
+         {
+            adt_error_t result = adt_str_reserve(self, strSize);
             if (result == ADT_NO_ERROR)
             {
                assert(self->pAlloc != NULL);
                assert(self->s32Size > strSize);
-               memcpy(self->pAlloc, pBegin, strSize);
+               memcpy(self->pAlloc, pBegin, (size_t) strSize);
                self->s32Cur = strSize;
                self->encoding = encoding;
+               self->last_error = ADT_NO_ERROR;
+            }
+            else
+            {
+               retval = result;
             }
          }
       }
@@ -316,18 +351,29 @@ adt_error_t adt_str_set_cstr(adt_str_t *self, const char *cstr)
    {
       int32_t s32Size = 0;
       adt_str_encoding_t encoding = adt_utf8_checkEncodingAndSize((const uint8_t*) cstr, 0, &s32Size);
-      if ( (encoding != ADT_STR_ENCODING_UNKNOWN) && (s32Size > 0) )
+      if ( (encoding != ADT_STR_ENCODING_ASCII) && (encoding != ADT_STR_ENCODING_UTF8) )
       {
-         adt_error_t result;
-         adt_str_reset(self);
-         result = adt_str_reserve(self, s32Size);
+         retval = ADT_UNKNOWN_ENCODING_ERROR;
+      }
+      else if (s32Size == 0)
+      {
+         adt_str_clear(self);
+      }
+      else
+      {
+         adt_error_t result = adt_str_reserve(self, s32Size);
          if (result == ADT_NO_ERROR)
          {
             assert(self->pAlloc != NULL);
             assert(self->s32Size > s32Size);
-            memcpy(self->pAlloc, cstr, s32Size);
+            memcpy(self->pAlloc, cstr, (size_t) s32Size);
             self->s32Cur = s32Size;
             self->encoding = encoding;
+            self->last_error = ADT_NO_ERROR;
+         }
+         else
+         {
+            retval = result;
          }
       }
    }
@@ -348,22 +394,33 @@ adt_error_t adt_str_append(adt_str_t *self, const adt_str_t* other)
    {
       if (other->s32Cur > 0)
       {
-         adt_error_t result;
-         int32_t newLen = self->s32Cur + other->s32Cur;
-         result = adt_str_reserve(self, newLen);
+         if (other->pAlloc == NULL)
+         {
+            return ADT_INVALID_ARGUMENT_ERROR;
+         }
+         if (other->s32Cur > (INT32_MAX - 1 - self->s32Cur))
+         {
+            return ADT_ARRAY_TOO_LARGE_ERROR;
+         }
+         const int32_t appendLen = other->s32Cur;
+         const adt_str_encoding_t otherEncoding = other->encoding;
+         const int32_t newLen = self->s32Cur + appendLen;
+         const adt_error_t result = adt_str_reserve(self, newLen);
          if (result == ADT_NO_ERROR)
          {
+            const uint8_t *src = (self == other) ? self->pAlloc : other->pAlloc;
             assert(self->s32Cur >= 0);
             assert(self->s32Cur < self->s32Size);
-            assert(other->s32Cur <= self->s32Size - self->s32Cur - 1);
+            assert(appendLen <= self->s32Size - self->s32Cur - 1);
             assert(self->pAlloc != NULL);
-            assert(other->pAlloc != NULL);
-            memcpy(self->pAlloc+self->s32Cur, other->pAlloc, other->s32Cur);
+            assert(src != NULL);
+            memcpy(self->pAlloc + self->s32Cur, src, (size_t) appendLen);
             self->s32Cur = newLen;
-            if ( (self->encoding == ADT_STR_ENCODING_ASCII) && (other->encoding == ADT_STR_ENCODING_UTF8) )
+            if ( (self->encoding == ADT_STR_ENCODING_ASCII) && (otherEncoding == ADT_STR_ENCODING_UTF8) )
             {
-               self->encoding = other->encoding;
+               self->encoding = otherEncoding;
             }
+            self->last_error = ADT_NO_ERROR;
          }
          else
          {
@@ -386,42 +443,46 @@ adt_error_t adt_str_append_bstr(adt_str_t *self, const uint8_t *pBegin, const ui
    }
    else
    {
-      int32_t bufLen = (int32_t) (pEnd-pBegin);
+      ptrdiff_t diff = pEnd - pBegin;
+      if (diff > (ptrdiff_t) (INT32_MAX - 1))
+      {
+         return ADT_ARRAY_TOO_LARGE_ERROR;
+      }
+      int32_t bufLen = (int32_t) diff;
       if (bufLen > 0)
       {
          int32_t strSize = 0;
          adt_str_encoding_t encoding = adt_utf8_checkEncodingAndSize(pBegin, bufLen, &strSize);
-         if ( (strSize > 0) && ( (encoding == ADT_STR_ENCODING_ASCII) || (encoding == ADT_STR_ENCODING_UTF8) ) )
+         if ( (encoding != ADT_STR_ENCODING_ASCII) && (encoding != ADT_STR_ENCODING_UTF8) )
          {
-            adt_error_t result;
-            int32_t newLen;
-            newLen = self->s32Cur + strSize;
-            result = adt_str_reserve(self, newLen);
+            retval = ADT_UNKNOWN_ENCODING_ERROR;
+         }
+         else if (strSize > 0)
+         {
+            if (strSize > (INT32_MAX - 1 - self->s32Cur))
+            {
+               return ADT_ARRAY_TOO_LARGE_ERROR;
+            }
+            const int32_t newLen = self->s32Cur + strSize;
+            const adt_error_t result = adt_str_reserve(self, newLen);
             if (result == ADT_NO_ERROR)
             {
                assert(self->pAlloc != NULL);
                assert(self->s32Cur >= 0);
                assert(self->s32Cur < self->s32Size);
                assert(strSize <= self->s32Size - self->s32Cur - 1);
-               memcpy(self->pAlloc + self->s32Cur, pBegin, strSize);
+               memcpy(self->pAlloc + self->s32Cur, pBegin, (size_t) strSize);
                self->s32Cur = newLen;
                if ( (self->encoding == ADT_STR_ENCODING_ASCII) && (encoding == ADT_STR_ENCODING_UTF8) )
                {
                   self->encoding = encoding;
                }
+               self->last_error = ADT_NO_ERROR;
             }
             else
             {
                retval = result;
             }
-         }
-         else if (strSize == 0)
-         {
-            retval = ADT_NO_ERROR;
-         }
-         else
-         {
-            retval = ADT_UNKNOWN_ENCODING_ERROR;
          }
       }
    }
@@ -442,22 +503,30 @@ adt_error_t adt_str_append_cstr(adt_str_t *self, const char *cstr)
    {
       int32_t s32Size = 0;
       adt_str_encoding_t encoding = adt_utf8_checkEncodingAndSize((const uint8_t*) cstr, 0, &s32Size);
-      if ( (encoding != ADT_STR_ENCODING_UNKNOWN) && (s32Size > 0) )
+      if ( (encoding != ADT_STR_ENCODING_ASCII) && (encoding != ADT_STR_ENCODING_UTF8) )
       {
-         adt_error_t result;
-         int32_t newSize = self->s32Cur+s32Size;
-         result = adt_str_reserve(self, newSize);
+         retval = ADT_UNKNOWN_ENCODING_ERROR;
+      }
+      else if (s32Size > 0)
+      {
+         if (s32Size > (INT32_MAX - 1 - self->s32Cur))
+         {
+            return ADT_ARRAY_TOO_LARGE_ERROR;
+         }
+         const int32_t newSize = self->s32Cur + s32Size;
+         const adt_error_t result = adt_str_reserve(self, newSize);
          if (result == ADT_NO_ERROR)
          {
             assert(self->s32Cur >= 0);
             assert(self->s32Cur < self->s32Size);
             assert(s32Size <= self->s32Size - self->s32Cur - 1);
-            memcpy(self->pAlloc+self->s32Cur, cstr, s32Size);
+            memcpy(self->pAlloc + self->s32Cur, cstr, (size_t) s32Size);
             self->s32Cur = newSize;
             if ( (self->encoding == ADT_STR_ENCODING_ASCII) && (encoding == ADT_STR_ENCODING_UTF8) )
             {
                self->encoding = encoding;
             }
+            self->last_error = ADT_NO_ERROR;
          }
          else
          {
@@ -475,29 +544,101 @@ void adt_str_prepend_cstr(adt_str_t *self, const char *cstr);
 adt_error_t adt_str_push(adt_str_t *self, const int c)
 {
    adt_error_t retval = ADT_NO_ERROR;
-   if( (self == NULL) || (c < 0) )
+   if( (self == NULL) || (c < 0) || (c > 255) )
    {
       retval = ADT_INVALID_ARGUMENT_ERROR;
    }
    else
    {
-      if (self->s32Cur > INT_MAX-2)
+      if (self->s32Cur > INT32_MAX - 2)
       {
          retval = ADT_ARRAY_TOO_LARGE_ERROR;
       }
       else
       {
-         adt_error_t result = adt_str_reserve(self, self->s32Cur+1);
+         adt_error_t result = adt_str_reserve(self, self->s32Cur + 1);
          if (result == ADT_NO_ERROR)
          {
             assert(self->pAlloc != NULL);
             assert(self->s32Cur >= 0);
             assert(self->s32Cur + 1 < self->s32Size);
             self->pAlloc[self->s32Cur++] = (uint8_t) c;
+            self->last_error = ADT_NO_ERROR;
+         }
+         else
+         {
+            retval = result;
          }
       }
    }
    return retval;
+}
+
+adt_error_t adt_str_push_code_point(adt_str_t *self, uint32_t code_point)
+{
+   uint8_t encoded[4];
+   int32_t encoded_len = 0;
+
+   if (self == NULL)
+   {
+      return ADT_INVALID_ARGUMENT_ERROR;
+   }
+   if (((code_point >= 0xD800u) && (code_point <= 0xDFFFu)) || (code_point > 0x10FFFFu))
+   {
+      return ADT_INVALID_ARGUMENT_ERROR;
+   }
+
+   if (code_point <= 0x7Fu)
+   {
+      encoded[0] = (uint8_t) code_point;
+      encoded_len = 1;
+   }
+   else if (code_point <= 0x7FFu)
+   {
+      encoded[0] = (uint8_t) (0xC0u | (code_point >> 6u));
+      encoded[1] = (uint8_t) (0x80u | (code_point & 0x3Fu));
+      encoded_len = 2;
+   }
+   else if (code_point <= 0xFFFFu)
+   {
+      encoded[0] = (uint8_t) (0xE0u | (code_point >> 12u));
+      encoded[1] = (uint8_t) (0x80u | ((code_point >> 6u) & 0x3Fu));
+      encoded[2] = (uint8_t) (0x80u | (code_point & 0x3Fu));
+      encoded_len = 3;
+   }
+   else
+   {
+      encoded[0] = (uint8_t) (0xF0u | (code_point >> 18u));
+      encoded[1] = (uint8_t) (0x80u | ((code_point >> 12u) & 0x3Fu));
+      encoded[2] = (uint8_t) (0x80u | ((code_point >> 6u) & 0x3Fu));
+      encoded[3] = (uint8_t) (0x80u | (code_point & 0x3Fu));
+      encoded_len = 4;
+   }
+
+   if (encoded_len > (INT32_MAX - 1 - self->s32Cur))
+   {
+      return ADT_ARRAY_TOO_LARGE_ERROR;
+   }
+
+   {
+      const int32_t new_len = self->s32Cur + encoded_len;
+      const adt_error_t result = adt_str_reserve(self, new_len);
+      if (result != ADT_NO_ERROR)
+      {
+         return result;
+      }
+      assert(self->pAlloc != NULL);
+      assert(self->s32Cur >= 0);
+      assert(new_len < self->s32Size);
+      memcpy(self->pAlloc + self->s32Cur, encoded, (size_t) encoded_len);
+      self->s32Cur = new_len;
+      if ((encoded_len > 1) && (self->encoding == ADT_STR_ENCODING_ASCII))
+      {
+         self->encoding = ADT_STR_ENCODING_UTF8;
+      }
+      self->last_error = ADT_NO_ERROR;
+   }
+   return ADT_NO_ERROR;
 }
 
 int adt_str_pop(adt_str_t *self)
@@ -690,14 +831,14 @@ int32_t adt_str_length(const adt_str_t *self)
          {
             int codePoint;
             int32_t size = adt_utf8_readCodePoint(p, remain, &codePoint);
-            retval++;
-            remain-=size;
-            p+=size;
-            if (remain < 0)
+            if (size <= 0)
             {
                retval = -1;
                break;
             }
+            retval++;
+            remain -= size;
+            p += size;
          }
       }
       else
@@ -728,6 +869,10 @@ adt_error_t adt_str_reserve(adt_str_t *self, int32_t s32NewLen)
    {
       retval = ADT_INVALID_ARGUMENT_ERROR;
    }
+   else if (s32NewLen > (INT32_MAX - 1))
+   {
+      retval = ADT_ARRAY_TOO_LARGE_ERROR;
+   }
    else
    {
       s32NewLen++; //reserve 1 byte for null terminator
@@ -737,7 +882,19 @@ adt_error_t adt_str_reserve(adt_str_t *self, int32_t s32NewLen)
          int32_t s32Size;
 
          s32Size = adt_str_calcSize(self->s32Size, s32NewLen);
-         pStr = (uint8_t*) malloc(s32Size);
+#ifdef UNIT_TEST
+         if (m_fail_next_alloc)
+         {
+            m_fail_next_alloc = false;
+            pStr = NULL;
+         }
+         else
+         {
+            pStr = (uint8_t*) malloc((size_t) s32Size);
+         }
+#else
+         pStr = (uint8_t*) malloc((size_t) s32Size);
+#endif
          if (pStr == NULL)
          {
             retval = ADT_MEM_ERROR;
@@ -749,7 +906,7 @@ adt_error_t adt_str_reserve(adt_str_t *self, int32_t s32NewLen)
                assert(self->s32Cur >= 0);
                assert(self->s32Cur < self->s32Size);
                assert(self->s32Cur < s32Size);
-               memcpy(pStr,self->pAlloc, self->s32Cur);
+               memcpy(pStr, self->pAlloc, (size_t) self->s32Cur);
                free(self->pAlloc);
             }
             self->pAlloc = pStr;
@@ -831,10 +988,9 @@ int adt_str_lt(const adt_str_t *self, const adt_str_t *other)
       {
          return adt_str_lt_ascii(self, other);
       }
-      else
+      else if ( ((self->encoding == ADT_STR_ENCODING_ASCII) || (self->encoding == ADT_STR_ENCODING_UTF8)) &&
+                ((other->encoding == ADT_STR_ENCODING_ASCII) || (other->encoding == ADT_STR_ENCODING_UTF8)) )
       {
-         assert( (self->encoding == ADT_STR_ENCODING_ASCII) || (self->encoding == ADT_STR_ENCODING_UTF8) );
-         assert( (other->encoding == ADT_STR_ENCODING_ASCII) || (other->encoding == ADT_STR_ENCODING_UTF8) );
          return adt_str_lt_utf8(self, other);
       }
    }
@@ -913,28 +1069,46 @@ DYN_STATIC adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *strBu
       return ADT_STR_ENCODING_UNKNOWN;
    }
    const uint8_t *p = strBuf;
-   uint8_t c = 0;
    adt_str_encoding_t retval = ADT_STR_ENCODING_ASCII;
    int32_t size = 0;
-   while( (maxBufLen == 0) || (size < maxBufLen))
+   while( (maxBufLen == 0) || (size < maxBufLen) )
    {
-      c = *p++;
-      if (c == 0)
+      const uint8_t c = *p;
+      if (c == 0u)
       {
          break;
       }
-      else if ( (retval == ADT_STR_ENCODING_ASCII) && (c > 127) )
+      if (c < 0x80u)
       {
-         if ( ( (c & 0xf8) == 0xf0) || ( (c & 0xf0) == 0xe0) || ( (c & 0xe0) == 0xc0) )
+         p++;
+         size++;
+      }
+      else
+      {
+         int32_t avail = 0;
+         int codePoint = 0;
+         int32_t seqLen = 0;
+         if (maxBufLen == 0)
          {
-            retval = ADT_STR_ENCODING_UTF8;
+            while ( (avail < 4) && (p[avail] != 0u) )
+            {
+               avail++;
+            }
          }
          else
          {
-            retval = ADT_STR_ENCODING_UTF16; //this is a guess
+            avail = maxBufLen - size;
          }
+         seqLen = adt_utf8_readCodePoint(p, avail, &codePoint);
+         if (seqLen <= 0)
+         {
+            *strSize = 0;
+            return ADT_STR_ENCODING_UNKNOWN;
+         }
+         retval = ADT_STR_ENCODING_UTF8;
+         p += seqLen;
+         size += seqLen;
       }
-      size++;
    }
    *strSize = size;
    return retval;
@@ -942,70 +1116,72 @@ DYN_STATIC adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *strBu
 
 DYN_STATIC int32_t adt_utf8_readCodePoint(const uint8_t *strBuf, int32_t bufLen, int *codePoint)
 {
-   int tmp = 0;
-   int32_t retval = 0;
    if ( (strBuf == NULL) || (bufLen < 0) || (codePoint == NULL) )
    {
       return ADT_UTF8_INVALID_ARGUMENT;
    }
-   if (bufLen > 0)
+   if (bufLen == 0)
    {
-      int32_t expectedLen = 0;
-      uint8_t c = (uint8_t) *strBuf++;
-      if (c < 128u)
-      {
-         expectedLen = 1;
-         tmp = c;
-      }
-      else if ( ( (c & 0xe0) == 0xc0) )
-      {
-         expectedLen = 2;
-         tmp = c & 0x1F;
+      return 0;
+   }
 
-      }
-      else if ( ( (c & 0xf0) == 0xe0) )
+   const uint8_t lead = strBuf[0];
+   if (lead < 0x80u)
+   {
+      *codePoint = (int) lead;
+      return 1;
+   }
+
+   int32_t expectedLen = 0;
+   uint32_t tmp = 0u;
+   if ( (lead >= 0xC2u) && (lead <= 0xDFu) )
+   {
+      expectedLen = 2;
+      tmp = (uint32_t) (lead & 0x1Fu);
+   }
+   else if ( (lead >= 0xE0u) && (lead <= 0xEFu) )
+   {
+      expectedLen = 3;
+      tmp = (uint32_t) (lead & 0x0Fu);
+   }
+   else if ( (lead >= 0xF0u) && (lead <= 0xF4u) )
+   {
+      expectedLen = 4;
+      tmp = (uint32_t) (lead & 0x07u);
+   }
+   else
+   {
+      return ADT_UTF8_INVALID_ENCODING;
+   }
+
+   const int32_t checkLen = (bufLen < expectedLen) ? bufLen : expectedLen;
+   for (int32_t i = 1; i < checkLen; i++)
+   {
+      const uint8_t cont = strBuf[i];
+      if ( (cont & 0xC0u) != 0x80u )
       {
-         expectedLen = 3;
-         tmp = c & 0x0F;
+         return ADT_UTF8_INVALID_ENCODING;
       }
-      else if ( ( (c & 0xf8) == 0xf0) )
+      if (i == 1)
       {
-         expectedLen = 4;
-         tmp = c & 0x07;
-      }
-      else
-      {
-         retval = ADT_UTF8_INVALID_ENCODING;
-      }
-      if ( expectedLen > 0 )
-      {
-         if (bufLen >= expectedLen)
+         if ( ((lead == 0xE0u) && (cont < 0xA0u)) ||
+              ((lead == 0xEDu) && (cont > 0x9Fu)) ||
+              ((lead == 0xF0u) && (cont < 0x90u)) ||
+              ((lead == 0xF4u) && (cont > 0x8Fu)) )
          {
-            retval = expectedLen--;
-            while(expectedLen > 0)
-            {
-               c = (uint8_t) *strBuf++;
-               if ( ( (c & 0xc0) != 0x80) )
-               {
-                  retval = ADT_UTF8_INVALID_ENCODING;
-                  break;
-               }
-               tmp <<= 6;
-               tmp |= c & 0x3F;
-               --expectedLen;
-            }
+            return ADT_UTF8_INVALID_ENCODING;
          }
       }
-      else
-      {
-         retval = 0; //not enough bytes in buffer, try again later
-      }
+      tmp = (tmp << 6u) | (uint32_t) (cont & 0x3Fu);
    }
-   if (retval > 0)
+
+   if (bufLen < expectedLen)
    {
-      *codePoint = tmp;
+      return 0; //not enough bytes in buffer, try again later
    }
-   return retval;
+
+   *codePoint = (int) tmp;
+   return expectedLen;
 }
 
 static int adt_str_lt_ascii(const adt_str_t *self, const adt_str_t *other)

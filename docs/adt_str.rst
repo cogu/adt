@@ -93,6 +93,8 @@ Character Operations
 
 .. doxygenfunction:: adt_str_push
 
+.. doxygenfunction:: adt_str_push_code_point
+
 .. doxygenfunction:: adt_str_pop
 
 Access & Conversion
