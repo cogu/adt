@@ -502,6 +502,8 @@ void test_adt_u16Map_is_empty(CuTest* tc){
 
    CuAssertIntEquals(tc, ADT_NO_ERROR, adt_u16Map_insert(&map, 1, (void*) 10));
    CuAssertTrue(tc, !adt_u16Map_is_empty(&map));
+   CuAssertUIntEquals(tc, 1, adt_u16Map_length(&map));
+   CuAssertUIntEquals(tc, 1, adt_u16Map_size(&map));
 
    adt_u16MapElem_t *elem = adt_u16Map_find(&map, 1);
    CuAssertPtrNotNull(tc, elem);

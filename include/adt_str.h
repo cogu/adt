@@ -270,7 +270,7 @@ int adt_str_pop(adt_str_t *self);
  * \param index Zero-based character index.
  * \return Character code, or -1 if index is out of bounds.
  */
-int adt_str_charAt(adt_str_t *self, int index);
+int adt_str_char_at(adt_str_t *self, const int index);
 
 /**
  * \brief Returns a pointer to a null-terminated C string representation.
@@ -320,9 +320,9 @@ uint8_t* adt_str_data(adt_str_t const* self);
  * \brief Configures the character encoding of the string.
  *
  * \param self Pointer to the string.
- * \param newEncoding Encoding identifier (e.g. ADT_STR_ENCODING_ASCII, ADT_STR_ENCODING_UTF8).
+ * \param new_encoding Encoding identifier (e.g. ADT_STR_ENCODING_ASCII, ADT_STR_ENCODING_UTF8).
  */
-void adt_str_setEncoding(adt_str_t *self, adt_str_encoding_t newEncoding);
+void adt_str_set_encoding(adt_str_t *self, const adt_str_encoding_t new_encoding);
 
 /**
  * \brief Returns the current encoding of the string.
@@ -330,7 +330,7 @@ void adt_str_setEncoding(adt_str_t *self, adt_str_encoding_t newEncoding);
  * \param self Pointer to the string.
  * \return Encoding identifier.
  */
-adt_str_encoding_t adt_str_getEncoding(adt_str_t *self);
+adt_str_encoding_t adt_str_get_encoding(const adt_str_t *self);
 
 /**
  * \brief Checks if the string is empty.
@@ -433,6 +433,9 @@ int adt_str_vlt(const void *a, const void *b);
 #define adt_str_make adt_str_new_bstr
 #define adt_str_reset adt_str_destroy
 #define adt_str_getLastError adt_str_get_last_error
+#define adt_str_charAt adt_str_char_at
+#define adt_str_setEncoding adt_str_set_encoding
+#define adt_str_getEncoding adt_str_get_encoding
 
 #ifdef UNIT_TEST
 adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *strBuf, int32_t maxBufLen, int32_t *strLen);

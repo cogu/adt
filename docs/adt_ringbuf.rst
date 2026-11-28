@@ -95,7 +95,7 @@ Example 1: Static Buffer (Zero Heap)
        adt_rbfs_insert(&queue, (const uint8_t*) &s2);
 
        printf("Elements in queue: %u, free slots: %u\n",
-              adt_rbfs_size(&queue), adt_rbfs_free(&queue));
+              adt_rbfs_length(&queue), adt_rbfs_free(&queue));
 
        // Dequeue samples
        sample_t out;
@@ -188,7 +188,7 @@ Static Element Ringbuffer (adt_rbfs) API
 
 .. doxygenfunction:: adt_rbfs_peek
 
-.. doxygenfunction:: adt_rbfs_size
+.. doxygenfunction:: adt_rbfs_length
 
 .. doxygenfunction:: adt_rbfs_free
 

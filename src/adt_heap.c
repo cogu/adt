@@ -72,20 +72,20 @@ void adt_heap_elem_destroy(adt_heap_elem_t *self){
 /**
  * resorts the heap starting at startIndex. It propagates upwards (bubble up) toward the root of the tree.
  */
-void adt_heap_sortUp(adt_ary_t *heap, int32_t childIndex, adt_heap_family heapFamily){
-   if ( (heap != NULL) && (childIndex>0) ){
+void adt_heap_sort_up(adt_ary_t *heap, const int32_t child_index, const adt_heap_family heap_family){
+   if ( (heap != NULL) && (child_index>0) ){
       bool swapItems = false;
       void **ppChild, **ppParent;
       adt_heap_elem_t *pChildElem, *pParentElem;
-      //parent index is at floor((childIndex-1)/2)
-      int32_t parentIndex = (childIndex-1)>>1;
+      //parent index is at floor((child_index-1)/2)
+      int32_t parentIndex = (child_index-1)>>1;
 
-      ppChild = adt_ary_get(heap, childIndex);
+      ppChild = adt_ary_get(heap, child_index);
       ppParent = adt_ary_get(heap, parentIndex);
       assert ( (ppChild != NULL) && (ppParent != NULL) );
       pChildElem = *ppChild;
       pParentElem = *ppParent;
-      if (heapFamily == ADT_MIN_HEAP){
+      if (heap_family == ADT_MIN_HEAP){
          if (pChildElem->u32Value < pParentElem->u32Value){
             swapItems = true;
          }
@@ -105,7 +105,7 @@ void adt_heap_sortUp(adt_ary_t *heap, int32_t childIndex, adt_heap_family heapFa
 
          //call recursively on parent (bubble up)
          if (parentIndex > 0) {
-            adt_heap_sortUp(heap, parentIndex, heapFamily);
+            adt_heap_sort_up(heap, parentIndex, heap_family);
          }
       }
    }
@@ -115,21 +115,21 @@ void adt_heap_sortUp(adt_ary_t *heap, int32_t childIndex, adt_heap_family heapFa
 /**
  * resorts the list starting at startIndex. It propagates downwards toward the leaf elements of the tree.
  */
-void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family heapFamily){
-   if ( (heap != NULL) && (parentIndex>=0) ){
+void adt_heap_sort_down(adt_ary_t *heap, const int32_t parent_index, const adt_heap_family heap_family){
+   if ( (heap != NULL) && (parent_index>=0) ){
       int32_t curLen = adt_ary_length(heap);
-      if (parentIndex < curLen ){
+      if (parent_index < curLen ){
          bool swapLeft = false, swapRight = false;
          void **ppLeft = NULL, **ppRight = NULL, **ppParent;
          adt_heap_elem_t *pParentElem;
          int32_t leftChildIndex, rightChildIndex;
          uint32_t leftChildValue = 0;
 
-         ppParent = adt_ary_get(heap, parentIndex);
+         ppParent = adt_ary_get(heap, parent_index);
          assert(ppParent != NULL);
          pParentElem = *ppParent;
          //children indices at 2i+1, 2i+2
-         leftChildIndex = (parentIndex<<1) + 1;
+         leftChildIndex = (parent_index<<1) + 1;
          rightChildIndex = leftChildIndex + 1;
          if(leftChildIndex < curLen){
             adt_heap_elem_t *pLeftElem;
@@ -137,7 +137,7 @@ void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family hea
             assert(ppLeft != NULL);
             pLeftElem = *ppLeft;
             leftChildValue = pLeftElem->u32Value;
-            if (heapFamily == ADT_MIN_HEAP){
+            if (heap_family == ADT_MIN_HEAP){
                if (leftChildValue < pParentElem->u32Value){
                   swapLeft = true;
                }
@@ -154,7 +154,7 @@ void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family hea
             ppRight = adt_ary_get(heap, rightChildIndex);
             assert(ppRight != NULL);
             pRightElem = *ppRight;
-            if (heapFamily == ADT_MIN_HEAP){
+            if (heap_family == ADT_MIN_HEAP){
                if (pRightElem->u32Value < pParentElem->u32Value){
                   swapRight = true;
                }
@@ -167,7 +167,7 @@ void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family hea
             }
             if ( (swapLeft == true) && (swapRight == true) ){
                //compare which of the two children has the lowest priority
-               if (heapFamily == ADT_MIN_HEAP){
+               if (heap_family == ADT_MIN_HEAP){
                   if (pRightElem->u32Value < leftChildValue){
                      swapLeft = false;
                   }
@@ -189,7 +189,7 @@ void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family hea
 
             //call recursively on left child (trickle down)
             if ( ( (leftChildIndex<<1) + 1) < curLen) {
-               adt_heap_sortDown(heap, leftChildIndex, heapFamily);
+               adt_heap_sort_down(heap, leftChildIndex, heap_family);
             }
          }
          else if (swapRight == true){
@@ -201,7 +201,7 @@ void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family hea
 
             //call recursively on right child (trickle down)
             if ( ( (rightChildIndex<<1) + 1) < curLen) {
-               adt_heap_sortDown(heap, rightChildIndex, heapFamily);
+               adt_heap_sort_down(heap, rightChildIndex, heap_family);
             }
          }
          else{

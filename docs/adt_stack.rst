@@ -63,7 +63,7 @@ Stack Operations
 Capacity & Sizing
 -----------------
 
-.. doxygenfunction:: adt_stack_size
+.. doxygenfunction:: adt_stack_length
 
 .. doxygenfunction:: adt_stack_is_empty
 

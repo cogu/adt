@@ -93,10 +93,10 @@ void adt_heap_elem_destroy(adt_heap_elem_t *self);
  * Call this after appending a new element to the end of the backing array.
  *
  * \param heap Pointer to the backing adt_ary_t array holding adt_heap_elem_t pointers.
- * \param childIndex Zero-based index of the element to bubble up.
- * \param heapFamily Ordering policy (ADT_MIN_HEAP or ADT_MAX_HEAP).
+ * \param child_index Zero-based index of the element to bubble up.
+ * \param heap_family Ordering policy (ADT_MIN_HEAP or ADT_MAX_HEAP).
  */
-void adt_heap_sortUp(adt_ary_t *heap, int32_t childIndex, adt_heap_family heapFamily);
+void adt_heap_sort_up(adt_ary_t *heap, const int32_t child_index, const adt_heap_family heap_family);
 
 /**
  * \brief Sifts an element downward toward the leaves to restore heap invariants.
@@ -104,10 +104,14 @@ void adt_heap_sortUp(adt_ary_t *heap, int32_t childIndex, adt_heap_family heapFa
  * Call this after removing or replacing the root element (index 0).
  *
  * \param heap Pointer to the backing adt_ary_t array holding adt_heap_elem_t pointers.
- * \param parentIndex Zero-based index of the element to trickle down.
- * \param heapFamily Ordering policy (ADT_MIN_HEAP or ADT_MAX_HEAP).
+ * \param parent_index Zero-based index of the element to trickle down.
+ * \param heap_family Ordering policy (ADT_MIN_HEAP or ADT_MAX_HEAP).
  */
-void adt_heap_sortDown(adt_ary_t *heap, int32_t parentIndex, adt_heap_family heapFamily);
+void adt_heap_sort_down(adt_ary_t *heap, const int32_t parent_index, const adt_heap_family heap_family);
+
+/* function aliases */
+#define adt_heap_sortUp adt_heap_sort_up
+#define adt_heap_sortDown adt_heap_sort_down
 
 #ifdef __cplusplus
 }

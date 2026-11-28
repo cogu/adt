@@ -34,15 +34,15 @@ Example: Min-Heap Priority Queue
        // Push elements with priorities (e.g. deadlines)
        adt_heap_elem_t *e1 = adt_heap_elem_new("Task C", 30);
        adt_ary_push(&heap, e1);
-       adt_heap_sortUp(&heap, adt_ary_length(&heap) - 1, ADT_MIN_HEAP);
+       adt_heap_sort_up(&heap, adt_ary_length(&heap) - 1, ADT_MIN_HEAP);
 
        adt_heap_elem_t *e2 = adt_heap_elem_new("Task A", 10);
        adt_ary_push(&heap, e2);
-       adt_heap_sortUp(&heap, adt_ary_length(&heap) - 1, ADT_MIN_HEAP);
+       adt_heap_sort_up(&heap, adt_ary_length(&heap) - 1, ADT_MIN_HEAP);
 
        adt_heap_elem_t *e3 = adt_heap_elem_new("Task B", 20);
        adt_ary_push(&heap, e3);
-       adt_heap_sortUp(&heap, adt_ary_length(&heap) - 1, ADT_MIN_HEAP);
+       adt_heap_sort_up(&heap, adt_ary_length(&heap) - 1, ADT_MIN_HEAP);
 
        // Pop root (lowest value = Task A)
        adt_heap_elem_t *top = (adt_heap_elem_t*) adt_ary_value(&heap, 0);
@@ -53,7 +53,7 @@ Example: Min-Heap Priority Queue
        if (adt_ary_length(&heap) > 0)
        {
            adt_ary_set(&heap, 0, last);
-           adt_heap_sortDown(&heap, 0, ADT_MIN_HEAP);
+           adt_heap_sort_down(&heap, 0, ADT_MIN_HEAP);
        }
        adt_heap_elem_delete(top);
 
@@ -77,6 +77,6 @@ Element Lifecycle
 Heap Invariant Algorithms
 -------------------------
 
-.. doxygenfunction:: adt_heap_sortUp
+.. doxygenfunction:: adt_heap_sort_up
 
-.. doxygenfunction:: adt_heap_sortDown
+.. doxygenfunction:: adt_heap_sort_down

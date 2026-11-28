@@ -199,7 +199,7 @@ adt_str_t *adt_str_new_utf8(void)
    adt_str_t *self = adt_str_new();
    if (self != NULL)
    {
-      adt_str_setEncoding(self, ADT_STR_ENCODING_UTF8);
+      adt_str_set_encoding(self, ADT_STR_ENCODING_UTF8);
    }
    return self;
 }
@@ -661,7 +661,7 @@ int adt_str_pop(adt_str_t *self)
 
 /* getters */
 
-int adt_str_charAt(adt_str_t *self, int index)
+int adt_str_char_at(adt_str_t *self, const int index)
 {
    int retval = -1;
    adt_error_t errorCode = ADT_NO_ERROR;
@@ -787,15 +787,15 @@ uint8_t* adt_str_data(adt_str_t const* self)
 
 /* utility */
 
-void adt_str_setEncoding(adt_str_t *self, adt_str_encoding_t newEncoding)
+void adt_str_set_encoding(adt_str_t *self, const adt_str_encoding_t new_encoding)
 {
-   if ( (self != 0) && ( (newEncoding == ADT_STR_ENCODING_ASCII) || (newEncoding == ADT_STR_ENCODING_UTF8) ))
+   if ( (self != NULL) && ( (new_encoding == ADT_STR_ENCODING_ASCII) || (new_encoding == ADT_STR_ENCODING_UTF8) ))
    {
-      self->encoding = newEncoding;
+      self->encoding = new_encoding;
    }
 }
 
-adt_str_encoding_t adt_str_getEncoding(adt_str_t *self)
+adt_str_encoding_t adt_str_get_encoding(const adt_str_t *self)
 {
    if (self != NULL)
    {

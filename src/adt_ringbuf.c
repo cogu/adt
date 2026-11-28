@@ -137,7 +137,7 @@ adt_error_t adt_rbfs_remove(adt_rbfs_t* u8Rbf, uint8_t* u8Data)
    return ADT_NO_ERROR;
 }
 
-uint16_t adt_rbfs_size(const adt_rbfs_t* u8Rbf)
+uint16_t adt_rbfs_length(const adt_rbfs_t* u8Rbf)
 {
    return u8Rbf->u16NumElem;
 }

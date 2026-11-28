@@ -221,22 +221,22 @@ static void test_max_heap_sortUp(CuTest* tc){
 
    elem1 = adt_heap_elem_new(NULL, 10);
    adt_ary_push(&heap, elem1);
-   adt_heap_sortUp(&heap, 0, ADT_MAX_HEAP);
+   adt_heap_sort_up(&heap, 0, ADT_MAX_HEAP);
 
    elem2 = adt_heap_elem_new(NULL, 20);
    adt_ary_push(&heap, elem2);
-   adt_heap_sortUp(&heap, 1, ADT_MAX_HEAP);
+   adt_heap_sort_up(&heap, 1, ADT_MAX_HEAP);
    CuAssertPtrEquals(tc, (void*) elem2, adt_ary_value(&heap, 0));
    CuAssertPtrEquals(tc, (void*) elem1, adt_ary_value(&heap, 1));
 
    elem3 = adt_heap_elem_new(NULL, 30);
    adt_ary_push(&heap, elem3);
-   adt_heap_sortUp(&heap, 2, ADT_MAX_HEAP);
+   adt_heap_sort_up(&heap, 2, ADT_MAX_HEAP);
    CuAssertPtrEquals(tc, (void*) elem3, adt_ary_value(&heap, 0));
 
    elem4 = adt_heap_elem_new(NULL, 40);
    adt_ary_push(&heap, elem4);
-   adt_heap_sortUp(&heap, 3, ADT_MAX_HEAP);
+   adt_heap_sort_up(&heap, 3, ADT_MAX_HEAP);
    CuAssertPtrEquals(tc, (void*) elem4, adt_ary_value(&heap, 0));
 
    adt_ary_destroy(&heap);
@@ -262,7 +262,7 @@ static void test_max_heap_sortDown(CuTest* tc){
    adt_ary_push(&heap, elem4); // right: 40
    adt_ary_push(&heap, elem2); // left-left: 20
 
-   adt_heap_sortDown(&heap, 0, ADT_MAX_HEAP);
+   adt_heap_sort_down(&heap, 0, ADT_MAX_HEAP);
 
    // Root must now be the largest (elem4 = 40)
    CuAssertPtrEquals(tc, (void*) elem4, adt_ary_value(&heap, 0));

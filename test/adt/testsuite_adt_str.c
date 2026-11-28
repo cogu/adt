@@ -1115,8 +1115,17 @@ static void test_adt_str_push_code_point(CuTest* tc)
    oom_str->s32Cur = INT32_MAX - 3;
    CuAssertIntEquals(tc, ADT_ARRAY_TOO_LARGE_ERROR, adt_str_push_code_point(oom_str, 0x1F600u));
    CuAssertIntEquals(tc, INT32_MAX - 3, oom_str->s32Cur);
-   CuAssertIntEquals(tc, ADT_STR_ENCODING_ASCII, adt_str_getEncoding(oom_str));
+   CuAssertIntEquals(tc, ADT_STR_ENCODING_ASCII, adt_str_get_encoding(oom_str));
    oom_str->s32Cur = 15; // Restore valid length before cleanup
+
+   // Verify snake_case canonical APIs alongside legacy camelCase macros
+   CuAssertIntEquals(tc, '0', adt_str_char_at(oom_str, 0));
+   CuAssertIntEquals(tc, '0', adt_str_charAt(oom_str, 0));
+   adt_str_set_encoding(oom_str, ADT_STR_ENCODING_UTF8);
+   CuAssertIntEquals(tc, ADT_STR_ENCODING_UTF8, adt_str_get_encoding(oom_str));
+   CuAssertIntEquals(tc, ADT_STR_ENCODING_UTF8, adt_str_getEncoding(oom_str));
+   adt_str_setEncoding(oom_str, ADT_STR_ENCODING_ASCII);
+   CuAssertIntEquals(tc, ADT_STR_ENCODING_ASCII, adt_str_get_encoding(oom_str));
 
    adt_str_delete(oom_str);
    adt_str_delete(str);

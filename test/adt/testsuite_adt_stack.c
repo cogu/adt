@@ -213,6 +213,8 @@ void test_adt_stack_is_empty(CuTest* tc)
 
    CuAssertIntEquals(tc, ADT_NO_ERROR, adt_stack_push(pStack, (void*) 1));
    CuAssertTrue(tc, !adt_stack_is_empty(pStack));
+   CuAssertUIntEquals(tc, 1, adt_stack_length(pStack));
+   CuAssertUIntEquals(tc, 1, adt_stack_size(pStack));
 
    CuAssertPtrEquals(tc, (void*) 1, adt_stack_pop(pStack));
    CuAssertTrue(tc, adt_stack_is_empty(pStack));

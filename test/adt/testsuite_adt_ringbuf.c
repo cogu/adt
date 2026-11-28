@@ -161,6 +161,7 @@ static void test_adt_rbfs_basic(CuTest* tc)
    // Test clear
    val = 100;
    adt_rbfs_insert(&rbf, (const uint8_t*)&val);
+   CuAssertUIntEquals(tc, 1, adt_rbfs_length(&rbf));
    CuAssertUIntEquals(tc, 1, adt_rbfs_size(&rbf));
    CuAssertTrue(tc, !adt_rbfs_is_empty(&rbf));
    CuAssertTrue(tc, !adt_rbfs_is_full(&rbf));

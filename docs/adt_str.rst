@@ -106,7 +106,7 @@ Access & Conversion
 
 .. doxygenfunction:: adt_str_bstr
 
-.. doxygenfunction:: adt_str_charAt
+.. doxygenfunction:: adt_str_char_at
 
 .. doxygenfunction:: adt_str_bytearray
 
@@ -115,9 +115,9 @@ Access & Conversion
 Encoding & Capacity
 -------------------
 
-.. doxygenfunction:: adt_str_setEncoding
+.. doxygenfunction:: adt_str_set_encoding
 
-.. doxygenfunction:: adt_str_getEncoding
+.. doxygenfunction:: adt_str_get_encoding
 
 .. doxygenfunction:: adt_str_length
 

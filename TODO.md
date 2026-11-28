@@ -54,22 +54,22 @@ While `_is_empty(const T *self) -> bool` is present in `adt_ary`, `adt_list`, `a
 
 ---
 
-## 4. Naming Inconsistencies & Aliases
+## 4. Naming Inconsistencies & Aliases (Completed)
 
 ### A. `_length` vs `_size`
 Most containers in `adt` use `_length()` to query element counts (`adt_ary_length`, `adt_list_length`, `adt_u32List_length`, `adt_u32Set_length`, `adt_bytearray_length`, `adt_bytes_length`, `adt_hash_length`, `adt_rbfu16_length`, `adt_rbfh_length`).
 
 Three containers currently use `_size()` instead. Rename the functions to `_length()` and retain `_size` macros for backward compatibility:
-- [ ] Rename `adt_stack_size` -> `adt_stack_length` and add `#define adt_stack_size adt_stack_length` in `include/adt_stack.h`
-- [ ] Rename `adt_u16Map_size` -> `adt_u16Map_length` and add `#define adt_u16Map_size adt_u16Map_length` in `include/adt_map.h`
-- [ ] Rename `adt_rbfs_size` -> `adt_rbfs_length` and add `#define adt_rbfs_size adt_rbfs_length` in `include/adt_ringbuf.h`
+- [x] Rename `adt_stack_size` -> `adt_stack_length` and add `#define adt_stack_size adt_stack_length` in `include/adt_stack.h`
+- [x] Rename `adt_u16Map_size` -> `adt_u16Map_length` and add `#define adt_u16Map_size adt_u16Map_length` in `include/adt_map.h`
+- [x] Rename `adt_rbfs_size` -> `adt_rbfs_length` and add `#define adt_rbfs_size adt_rbfs_length` in `include/adt_ringbuf.h`
 
 ### B. Legacy CamelCase Functions
 Add snake_case function definitions and retain camelCase aliases for backward compatibility:
-- [ ] `include/adt_heap.h`:
+- [x] `include/adt_heap.h`:
   - Add `adt_heap_sort_up` / `adt_heap_sort_down`
   - Alias `#define adt_heap_sortUp adt_heap_sort_up`, `#define adt_heap_sortDown adt_heap_sort_down`
-- [ ] `include/adt_str.h`:
+- [x] `include/adt_str.h`:
   - Add `adt_str_char_at` (alias `adt_str_charAt`)
   - Add `adt_str_set_encoding` / `adt_str_get_encoding` (alias `adt_str_setEncoding` / `adt_str_getEncoding`)
 

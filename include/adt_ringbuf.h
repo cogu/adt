@@ -149,7 +149,7 @@ adt_error_t adt_rbfs_peek(const adt_rbfs_t* rbf, uint8_t* u8Data);
  * @param rbf Pointer to the ring buffer.
  * @return Number of stored elements.
  */
-uint16_t adt_rbfs_size(const adt_rbfs_t* rbf);
+uint16_t adt_rbfs_length(const adt_rbfs_t* rbf);
 
 /**
  * Returns the remaining capacity (free slots) in the static ring buffer.
@@ -181,6 +181,9 @@ bool adt_rbfs_is_empty(const adt_rbfs_t *rbf);
  * @return true if full, false otherwise or if rbf is NULL.
  */
 bool adt_rbfs_is_full(const adt_rbfs_t *rbf);
+
+/* function aliases */
+#define adt_rbfs_size adt_rbfs_length
 
 /**
  * Initializes an embedded uint16_t ring buffer with caller-provided storage.

@@ -184,7 +184,7 @@ adt_error_t adt_stack_resize(adt_stack_t *self,uint32_t u32Len){
    }
    return ADT_NO_ERROR;
 }
-uint32_t adt_stack_size(const adt_stack_t *self){
+uint32_t adt_stack_length(const adt_stack_t *self){
    if(self){
       return self->u32CurLen;
    }

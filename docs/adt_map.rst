@@ -101,7 +101,7 @@ Example 2: Dynamic Allocation with Destructors
        adt_u16Map_insert(map, 10, adt_str_new_cstr("Alpha"));
        adt_u16Map_insert(map, 20, adt_str_new_cstr("Beta"));
 
-       printf("Map contains %u entries\n", adt_u16Map_size(map));
+       printf("Map contains %u entries\n", adt_u16Map_length(map));
 
        // Deleting the map automatically calls adt_str_vdelete on all remaining values
        adt_u16Map_delete(map);
@@ -137,7 +137,7 @@ Operations & Query
 
 .. doxygenfunction:: adt_u16Map_find_exact
 
-.. doxygenfunction:: adt_u16Map_size
+.. doxygenfunction:: adt_u16Map_length
 
 .. doxygenfunction:: adt_u16Map_is_empty
 

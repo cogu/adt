@@ -191,7 +191,7 @@ adt_u16MapElem_t* adt_u16Map_find_exact(adt_u16Map_t *self, uint16_t key, const 
    return NULL;
 }
 
-uint32_t adt_u16Map_size(const adt_u16Map_t *self){
+uint32_t adt_u16Map_length(const adt_u16Map_t *self){
    if(self != NULL){
       return self->num_elem;
    }
