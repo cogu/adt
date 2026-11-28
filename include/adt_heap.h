@@ -1,24 +1,25 @@
 /*****************************************************************************
-* \file      adt_heap.h
-* \author    Conny Gustafsson
-* \date      2017-06-07
-* \brief     Binary heap / priority queue implementation on adt_ary
-*
-* Copyright (c) 2017-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_heap.h
+ * \author    Conny Gustafsson
+ * \date      2017-06-07
+ * \brief     Binary heap / priority queue implementation on adt_ary
+ *
+ * Copyright (c) 2017-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_PQ_H
 #define ADT_PQ_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
 #include "adt_ary.h"
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -30,16 +31,17 @@ extern "C" {
  */
 typedef struct adt_priorityHeap_elem_tag
 {
-   void *pItem;       /**< Weak pointer to user-defined data or object. */
-   uint32_t u32Value; /**< Priority / sort key value. */
+  void *pItem;       /**< Weak pointer to user-defined data or object. */
+  uint32_t u32Value; /**< Priority / sort key value. */
 } adt_heap_elem_t;
 
 /**
  * \brief Ordering policy for binary heap algorithms.
  */
-typedef enum adt_heap_family_tag{
-   ADT_MIN_HEAP=0, /**< Min-heap: lowest value at the root (index 0). */
-   ADT_MAX_HEAP    /**< Max-heap: highest value at the root (index 0). */
+typedef enum adt_heap_family_tag
+{
+  ADT_MIN_HEAP = 0, /**< Min-heap: lowest value at the root (index 0). */
+  ADT_MAX_HEAP    /**< Max-heap: highest value at the root (index 0). */
 } adt_heap_family;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -117,4 +119,4 @@ void adt_heap_sort_down(adt_ary_t *heap, const int32_t parent_index, const adt_h
 }
 #endif
 
-#endif //ADT_PQ_H
+#endif // ADT_PQ_H

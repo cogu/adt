@@ -1,41 +1,43 @@
 /*****************************************************************************
-* \file      adt_ary.h
-* \author    Conny Gustafsson
-* \date      2013-06-03
-* \brief     array data structure
-*
-* Copyright (c) 2013-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_ary.h
+ * \author    Conny Gustafsson
+ * \date      2013-06-03
+ * \brief     array data structure
+ *
+ * Copyright (c) 2013-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_ARY_H
 #define ADT_ARY_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC CONSTANTS AND DATA TYPES
 //////////////////////////////////////////////////////////////////////////////
-typedef struct adt_ary_tag{
-   void **ppAlloc;             //array of (void*)
-   void **pFirst;              //pointer to first array element
-   int32_t s32AllocLen;        //number of elements allocated
-   int32_t s32CurLen;          //number of elements currently in the array
-   void (*pDestructor)(void*); //optional destructor function (typically vdelete functions from other data structures)
-   void *pFillElem;            //optional fill element for new elements (defaults to NULL)
-   bool destructorEnable;      //Temporarily disables use of element pDestructor
+typedef struct adt_ary_tag
+{
+  void **ppAlloc;             // array of (void*)
+  void **pFirst;              // pointer to first array element
+  int32_t s32AllocLen;        // number of elements allocated
+  int32_t s32CurLen;          // number of elements currently in the array
+  void (*pDestructor)(void *); // optional destructor function (typically vdelete functions from other data structures)
+  void *pFillElem; // optional fill element for new elements (defaults to NULL)
+  bool destructorEnable; // Temporarily disables use of element pDestructor
 } adt_ary_t;
 
-typedef int (adt_vlt_func_t)(const void *a, const void *b); //lt = less-than
+typedef int(adt_vlt_func_t)(const void *a, const void *b); // lt = less-than
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTION PROTOTYPES
@@ -44,10 +46,10 @@ typedef int (adt_vlt_func_t)(const void *a, const void *b); //lt = less-than
 /**
  * \brief Allocates and initializes a new array on the heap.
  *
- * \param destructor Optional element destructor function callback (e.g. free or a *_vdelete function), or NULL for non-owning references.
- * \return Pointer to newly allocated array, or NULL on failure.
+ * \param destructor Optional element destructor function callback (e.g. free or a *_vdelete function), or NULL for
+ * non-owning references. \return Pointer to newly allocated array, or NULL on failure.
  */
-adt_ary_t *adt_ary_new(void (*destructor)(void*));
+adt_ary_t *adt_ary_new(void (*destructor)(void *));
 
 /**
  * \brief Allocates and initializes a new array containing a shallow copy of an existing pointer buffer.
@@ -57,7 +59,7 @@ adt_ary_t *adt_ary_new(void (*destructor)(void*));
  * \param destructor Optional element destructor function callback, or NULL.
  * \return Pointer to newly allocated array, or NULL on failure.
  */
-adt_ary_t *adt_ary_make(void **elems, const int32_t length, void (*destructor)(void*));
+adt_ary_t *adt_ary_make(void **elems, const int32_t length, void (*destructor)(void *));
 
 /**
  * \brief Destroys the array and frees the self pointer.
@@ -81,7 +83,7 @@ void adt_ary_vdelete(void *arg);
  * \param self Pointer to an existing adt_ary_t instance.
  * \param destructor Optional element destructor function callback, or NULL.
  */
-void adt_ary_create(adt_ary_t *self, void (*destructor)(void*));
+void adt_ary_create(adt_ary_t *self, void (*destructor)(void *));
 
 /**
  * \brief Destroys all elements using the configured destructor and frees the internal buffer. Does not free self.
@@ -115,7 +117,7 @@ bool adt_ary_has_destructor(const adt_ary_t *self);
 bool adt_ary_destructor_is_enabled(const adt_ary_t *self);
 
 
-//Accessors
+// Accessors
 
 /**
  * \brief Sets the element pointer at the given index, automatically extending the array if necessary.
@@ -197,7 +199,7 @@ void *adt_ary_value(const adt_ary_t *self, const int32_t index);
  */
 adt_error_t adt_ary_remove(adt_ary_t *self, const void *elem);
 
-//Utility functions
+// Utility functions
 
 /**
  * \brief Ensures allocated capacity is at least length elements.
@@ -312,7 +314,7 @@ adt_error_t adt_ary_sort(adt_ary_t *self, adt_vlt_func_t *key, const bool revers
  */
 int32_t adt_ary_index_of(const adt_ary_t *self, const void *elem);
 
-//built-in lt functions (for sorting)
+// built-in lt functions (for sorting)
 
 /**
  * \brief Comparator helper for sorting pointers to int32_t values.
@@ -336,4 +338,4 @@ int adt_u32_vlt(const void *a, const void *b);
 }
 #endif
 
-#endif //ADT_ARY_H
+#endif // ADT_ARY_H

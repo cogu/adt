@@ -1,61 +1,64 @@
 /*****************************************************************************
-* \file      adt_list.h
-* \author    Conny Gustafsson
-* \date      2017-01-27
-* \brief     Doubly-linked list data structure
-*
-* Copyright (c) 2017-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_list.h
+ * \author    Conny Gustafsson
+ * \date      2017-01-27
+ * \brief     Doubly-linked list data structure
+ *
+ * Copyright (c) 2017-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_LIST_H
 #define ADT_LIST_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC CONSTANTS AND DATA TYPES
 //////////////////////////////////////////////////////////////////////////////
 
-#define ADT_LIST_ELEM_HEAD(struct_name, item_type_name) \
-      struct struct_name *pNext;\
-      struct struct_name *pPrev;\
-      item_type_name item;\
+#define ADT_LIST_ELEM_HEAD(struct_name, item_type_name)                                                                \
+  struct struct_name *pNext;                                                                                           \
+  struct struct_name *pPrev;                                                                                           \
+  item_type_name item;
 
-#define ADT_LIST_HEAD(type_name) \
-      type_name *pFirst;\
-      type_name *pLast;\
+#define ADT_LIST_HEAD(type_name)                                                                                       \
+  type_name *pFirst;                                                                                                   \
+  type_name *pLast;
 
 
 typedef struct adt_list_elem_tag
 {
-   struct adt_list_elem_tag *pNext;
-   struct adt_list_elem_tag *pPrev;
-   void *pItem;
+  struct adt_list_elem_tag *pNext;
+  struct adt_list_elem_tag *pPrev;
+  void *pItem;
 } adt_list_elem_t;
 
 typedef struct adt_u32List_elem_tag
 {
-   ADT_LIST_ELEM_HEAD(adt_u32List_elem_tag, uint32_t)
+  ADT_LIST_ELEM_HEAD(adt_u32List_elem_tag, uint32_t)
 } adt_u32List_elem_t;
 
-typedef struct adt_list_tag{
-   ADT_LIST_HEAD(adt_list_elem_t)
-   void (*pDestructor)(void*);
-   bool destructorEnable;
+typedef struct adt_list_tag
+{
+  ADT_LIST_HEAD(adt_list_elem_t)
+  void (*pDestructor)(void *);
+  bool destructorEnable;
 } adt_list_t;
 
-typedef struct adt_u32List_tag{
-   ADT_LIST_HEAD(adt_u32List_elem_t)
+typedef struct adt_u32List_tag
+{
+  ADT_LIST_HEAD(adt_u32List_elem_t)
 } adt_u32List_t;
 
 
@@ -71,14 +74,14 @@ typedef struct adt_u32List_tag{
  * \param self Pointer to an existing adt_list_t instance.
  * \param destructor Optional element destructor callback, or NULL.
  */
-void  adt_list_create(adt_list_t *self, void (*destructor)(void*));
+void adt_list_create(adt_list_t *self, void (*destructor)(void *));
 
 /**
  * \brief Destroys all elements using the configured destructor and frees all nodes. Does not free self.
  *
  * \param self Pointer to the list to destroy.
  */
-void  adt_list_destroy(adt_list_t *self);
+void adt_list_destroy(adt_list_t *self);
 
 /**
  * \brief Allocates and initializes a new doubly-linked list on the heap.
@@ -86,14 +89,14 @@ void  adt_list_destroy(adt_list_t *self);
  * \param destructor Optional element destructor callback, or NULL.
  * \return Pointer to newly allocated list, or NULL on failure.
  */
-adt_list_t *adt_list_new(void (*destructor)(void*));
+adt_list_t *adt_list_new(void (*destructor)(void *));
 
 /**
  * \brief Destroys all elements using the configured destructor, frees all nodes, and frees self.
  *
  * \param self Pointer to the list to delete.
  */
-void  adt_list_delete(adt_list_t *self);
+void adt_list_delete(adt_list_t *self);
 
 /**
  * \brief Type-erased destructor wrapper for adt_list_delete.
@@ -102,7 +105,7 @@ void  adt_list_delete(adt_list_t *self);
  *
  * \param arg Pointer to the list (cast to void*).
  */
-void  adt_list_vdelete(void *arg);
+void adt_list_vdelete(void *arg);
 
 /**
  * \brief Temporarily enables or disables automatic invocation of the element destructor.
@@ -110,7 +113,7 @@ void  adt_list_vdelete(void *arg);
  * \param self Pointer to the list.
  * \param enable True to enable element destructor calls, false to suspend them.
  */
-void  adt_list_destructor_enable(adt_list_t *self, const bool enable);
+void adt_list_destructor_enable(adt_list_t *self, const bool enable);
 
 /**
  * \brief Checks if the list has a destructor callback configured.
@@ -118,7 +121,7 @@ void  adt_list_destructor_enable(adt_list_t *self, const bool enable);
  * \param self Pointer to the list.
  * \return True if a destructor callback is set, false if NULL or self is NULL.
  */
-bool  adt_list_has_destructor(const adt_list_t *self);
+bool adt_list_has_destructor(const adt_list_t *self);
 
 /**
  * \brief Checks if automatic invocation of the element destructor is currently active.
@@ -126,14 +129,15 @@ bool  adt_list_has_destructor(const adt_list_t *self);
  * \param self Pointer to the list.
  * \return True if a destructor callback is set and enabled, false otherwise or if self is NULL.
  */
-bool  adt_list_destructor_is_enabled(const adt_list_t *self);
+bool adt_list_destructor_is_enabled(const adt_list_t *self);
 
 /**
  * \brief Appends an element pointer to the end of the list.
  *
  * \param self Pointer to the list.
  * \param item Element pointer to append.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * is NULL).
  */
 adt_error_t adt_list_insert(adt_list_t *self, void *item);
 
@@ -143,7 +147,8 @@ adt_error_t adt_list_insert(adt_list_t *self, void *item);
  * \param self Pointer to the list.
  * \param iter Pointer to existing list node to insert before.
  * \param item Element pointer to insert.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self or iter is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * or iter is NULL).
  */
 adt_error_t adt_list_insert_before(adt_list_t *self, adt_list_elem_t *iter, void *item);
 
@@ -153,7 +158,8 @@ adt_error_t adt_list_insert_before(adt_list_t *self, adt_list_elem_t *iter, void
  * \param self Pointer to the list.
  * \param iter Pointer to existing list node to insert after.
  * \param item Element pointer to insert.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self or iter is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * or iter is NULL).
  */
 adt_error_t adt_list_insert_after(adt_list_t *self, adt_list_elem_t *iter, void *item);
 
@@ -162,7 +168,8 @@ adt_error_t adt_list_insert_after(adt_list_t *self, adt_list_elem_t *iter, void 
  *
  * \param self Pointer to the list.
  * \param item Element pointer to insert.
- * \return Error code (ADT_NO_ERROR on success or duplicate, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * \return Error code (ADT_NO_ERROR on success or duplicate, ADT_MEM_ERROR on allocation failure,
+ * ADT_INVALID_ARGUMENT_ERROR if self is NULL).
  */
 adt_error_t adt_list_insert_unique(adt_list_t *self, void *item);
 
@@ -271,14 +278,14 @@ void adt_list_clear(adt_list_t *self);
  *
  * \param self Pointer to an existing adt_u32List_t instance.
  */
-void  adt_u32List_create(adt_u32List_t *self);
+void adt_u32List_create(adt_u32List_t *self);
 
 /**
  * \brief Destroys all nodes in the list. Does not free self.
  *
  * \param self Pointer to the list to destroy.
  */
-void  adt_u32List_destroy(adt_u32List_t *self);
+void adt_u32List_destroy(adt_u32List_t *self);
 
 /**
  * \brief Allocates and initializes a new 32-bit integer list on the heap.
@@ -292,21 +299,22 @@ adt_u32List_t *adt_u32List_new(void);
  *
  * \param self Pointer to the list to delete.
  */
-void  adt_u32List_delete(adt_u32List_t *self);
+void adt_u32List_delete(adt_u32List_t *self);
 
 /**
  * \brief Type-erased destructor wrapper for adt_u32List_delete.
  *
  * \param arg Pointer to the list (cast to void*).
  */
-void  adt_u32List_vdelete(void *arg);
+void adt_u32List_vdelete(void *arg);
 
 /**
  * \brief Appends an integer value to the end of the list.
  *
  * \param self Pointer to the list.
  * \param item Value to append.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * is NULL).
  */
 adt_error_t adt_u32List_insert(adt_u32List_t *self, const uint32_t item);
 
@@ -316,7 +324,8 @@ adt_error_t adt_u32List_insert(adt_u32List_t *self, const uint32_t item);
  * \param self Pointer to the list.
  * \param iter Pointer to existing node to insert before.
  * \param item Value to insert.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self or iter is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * or iter is NULL).
  */
 adt_error_t adt_u32List_insert_before(adt_u32List_t *self, adt_u32List_elem_t *iter, const uint32_t item);
 
@@ -326,7 +335,8 @@ adt_error_t adt_u32List_insert_before(adt_u32List_t *self, adt_u32List_elem_t *i
  * \param self Pointer to the list.
  * \param iter Pointer to existing node to insert after.
  * \param item Value to insert.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self or iter is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * or iter is NULL).
  */
 adt_error_t adt_u32List_insert_after(adt_u32List_t *self, adt_u32List_elem_t *iter, const uint32_t item);
 
@@ -431,4 +441,4 @@ void adt_u32List_clear(adt_u32List_t *self);
 }
 #endif
 
-#endif //ADT_LIST_H
+#endif // ADT_LIST_H

@@ -1,27 +1,28 @@
 /*****************************************************************************
-* \file      adt_hash.h
-* \author    Conny Gustafsson
-* \date      2013-06-08
-* \brief     hash data structure
-*
-* Copyright (c) 2013-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_hash.h
+ * \author    Conny Gustafsson
+ * \date      2013-06-08
+ * \brief     hash data structure
+ *
+ * Copyright (c) 2013-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_HASH_H__
 #define ADT_HASH_H__
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
-#include "adt_error.h"
 #include "adt_ary.h"
+#include "adt_error.h"
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -74,42 +75,47 @@ extern "C" {
  *
  */
 
-typedef struct adt_hkey_tag{
- char *key;
- void *val;
- struct adt_hkey_tag *next;
+typedef struct adt_hkey_tag
+{
+  char *key;
+  void *val;
+  struct adt_hkey_tag *next;
 } adt_hkey_t;
 
-typedef struct adt_hmatch_tag{
- uint32_t u32Hash;
- adt_hkey_t *key;
+typedef struct adt_hmatch_tag
+{
+  uint32_t u32Hash;
+  adt_hkey_t *key;
 } adt_hmatch_t;
 
-typedef struct adt_hnode_tag{
- uint8_t u8Width;
- uint8_t u8Cur;
- uint8_t u8Depth;
- union {
-  adt_hmatch_t *match; //1,2,4 or 8 HMatch_t structures
-  struct adt_hnode_tag *node; //16 HNode_t structures
- } child;
+typedef struct adt_hnode_tag
+{
+  uint8_t u8Width;
+  uint8_t u8Cur;
+  uint8_t u8Depth;
+  union
+  {
+    adt_hmatch_t *match; // 1,2,4 or 8 HMatch_t structures
+    struct adt_hnode_tag *node; // 16 HNode_t structures
+  } child;
 } adt_hnode_t;
 
-typedef struct adt_hit_frame_tag{
- adt_hnode_t *pNode; //pointer to current node
- uint8_t u8Cur;      //0-8 or 0-15 depending on node type
+typedef struct adt_hit_frame_tag
+{
+  adt_hnode_t *pNode; // pointer to current node
+  uint8_t u8Cur;      // 0-8 or 0-15 depending on node type
 } adt_hit_frame_t;
 
-typedef struct adt_hash_tag{
- int32_t u32Size;  //number of elements in hash
- adt_hnode_t *root;  //root node
- void (*pDestructor)(void*); //element destructor
- adt_hit_frame_t iter_frames[ADT_HASH_MAX_DEPTH + 1];
- int8_t iter_depth;
- adt_error_t last_error;
- adt_hkey_t *iter_hkey;
+typedef struct adt_hash_tag
+{
+  int32_t u32Size;  // number of elements in hash
+  adt_hnode_t *root;  // root node
+  void (*pDestructor)(void *); // element destructor
+  adt_hit_frame_t iter_frames[ADT_HASH_MAX_DEPTH + 1];
+  int8_t iter_depth;
+  adt_error_t last_error;
+  adt_hkey_t *iter_hkey;
 } adt_hash_t;
-
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -122,7 +128,7 @@ typedef struct adt_hash_tag{
  * \param destructor Optional element destructor callback for value cleanup, or NULL.
  * \return Pointer to newly allocated hash table, or NULL on failure.
  */
-adt_hash_t *adt_hash_new(void (*destructor)(void*));
+adt_hash_t *adt_hash_new(void (*destructor)(void *));
 
 /**
  * \brief Destroys all stored values using the configured destructor, frees table nodes, and frees self.
@@ -146,7 +152,7 @@ void adt_hash_vdelete(void *arg);
  * \param self Pointer to an existing adt_hash_t instance.
  * \param destructor Optional element destructor callback for value cleanup, or NULL.
  */
-void adt_hash_create(adt_hash_t *self, void (*destructor)(void*));
+void adt_hash_create(adt_hash_t *self, void (*destructor)(void *));
 
 /**
  * \brief Destroys all stored values using the configured destructor and frees internal nodes. Does not free self.
@@ -163,7 +169,7 @@ void adt_hash_destroy(adt_hash_t *self);
 void adt_hash_clear(adt_hash_t *self);
 
 
-//Accessors
+// Accessors
 
 /**
  * \brief Inserts or updates a key-value pair in the hash table.
@@ -227,7 +233,7 @@ bool adt_hash_erase(adt_hash_t *self, const char *key);
  *
  * \param self Pointer to the hash table.
  */
-void   adt_hash_iter_init(adt_hash_t *self);
+void adt_hash_iter_init(adt_hash_t *self);
 
 /**
  * \brief Advances the iterator and retrieves the next key-value pair.
@@ -250,7 +256,7 @@ void **adt_hash_iter_next(adt_hash_t *self, const char **key_out);
 void adt_hash_foreach(const adt_hash_t *self, void (*callback)(const char *key, void *val, void *arg), void *arg);
 
 
-//Utility functions
+// Utility functions
 
 /**
  * \brief Returns the number of elements in the hash table.
@@ -317,4 +323,4 @@ adt_error_t adt_hash_get_last_error(const adt_hash_t *self);
 }
 #endif
 
-#endif //ADT_HASH_H__
+#endif // ADT_HASH_H__

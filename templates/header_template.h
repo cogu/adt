@@ -1,13 +1,13 @@
 /*****************************************************************************
-* \file      <filename>
-* \author    <authog>
-* \date      <date>
-* \brief     <brief description>
-*
-* Copyright (c) <years> <author>
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      <filename>
+ * \author    <authog>
+ * \date      <date>
+ * \brief     <brief description>
+ *
+ * Copyright (c) <years> <author>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef FILENAME_
 #define FILENAME_
 

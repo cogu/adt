@@ -1,25 +1,26 @@
 /*****************************************************************************
-* \file      adt_map.h
-* \author    Conny Gustafsson
-* \date      2013-10-01
-* \brief     key/value map table using a sorted array as storage container
-*
-* Copyright (c) 2013-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_map.h
+ * \author    Conny Gustafsson
+ * \date      2013-10-01
+ * \brief     key/value map table using a sorted array as storage container
+ *
+ * Copyright (c) 2013-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_MAP_H
 #define ADT_MAP_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -29,22 +30,24 @@ extern "C" {
 /**
  * Key/value element pair for adt_u16Map.
  */
-typedef struct u16MapElem_tag{
-   uint16_t key; /**< 16-bit unsigned integer key */
-   void *val;    /**< User-defined payload pointer */
+typedef struct u16MapElem_tag
+{
+  uint16_t key; /**< 16-bit unsigned integer key */
+  void *val;    /**< User-defined payload pointer */
 } adt_u16MapElem_t;
 
 /**
  * Sorted-array key/value map container with 16-bit unsigned integer keys.
  */
-typedef struct u16Map_tag {
-   adt_u16MapElem_t *pBegin;       /**< Pointer to start of element array */
-   adt_u16MapElem_t *pEnd;         /**< Pointer to one past last active element */
-   adt_u16MapElem_t *pIter;        /**< Internal iterator cursor */
-   uint32_t max_num_elem;          /**< Maximum number of elements array can hold */
-   uint32_t num_elem;              /**< Current number of elements stored */
-   void (*pDestructor)(void*);     /**< Optional virtual destructor callback for values */
-   bool destructor_enable;         /**< True if destructor invocation is enabled */
+typedef struct u16Map_tag
+{
+  adt_u16MapElem_t *pBegin;       /**< Pointer to start of element array */
+  adt_u16MapElem_t *pEnd;         /**< Pointer to one past last active element */
+  adt_u16MapElem_t *pIter;        /**< Internal iterator cursor */
+  uint32_t max_num_elem;          /**< Maximum number of elements array can hold */
+  uint32_t num_elem;              /**< Current number of elements stored */
+  void (*pDestructor)(void *);     /**< Optional virtual destructor callback for values */
+  bool destructor_enable;         /**< True if destructor invocation is enabled */
 } adt_u16Map_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -58,7 +61,8 @@ typedef struct u16Map_tag {
  * @param max_num_elem Maximum number of elements that can fit in array.
  * @param destructor Optional element value destructor callback (or NULL).
  */
-void adt_u16Map_create(adt_u16Map_t *self, adt_u16MapElem_t *array, const uint32_t max_num_elem, void (*destructor)(void*));
+void adt_u16Map_create(
+  adt_u16Map_t *self, adt_u16MapElem_t *array, const uint32_t max_num_elem, void (*destructor)(void *));
 
 /**
  * Cleans up the map and invokes the destructor on remaining values if enabled.
@@ -77,7 +81,7 @@ void adt_u16Map_destroy(adt_u16Map_t *self);
  * @param destructor Optional element value destructor callback (or NULL).
  * @return Pointer to newly allocated adt_u16Map_t, or NULL on allocation failure.
  */
-adt_u16Map_t *adt_u16Map_new(const uint32_t max_num_elem, void (*destructor)(void*));
+adt_u16Map_t *adt_u16Map_new(const uint32_t max_num_elem, void (*destructor)(void *));
 
 /**
  * Cleans up map entries, invokes the destructor on remaining values, and frees heap memory.
@@ -136,7 +140,8 @@ void adt_u16Map_clear(adt_u16Map_t *self);
  * @param self Pointer to the map.
  * @param key 16-bit unsigned integer key.
  * @param val Pointer value associated with the key.
- * @return Error code (ADT_NO_ERROR on success or duplicate, ADT_OVERFLOW_ERROR if map capacity exceeded, ADT_INVALID_ARGUMENT_ERROR if self or pBegin is NULL).
+ * @return Error code (ADT_NO_ERROR on success or duplicate, ADT_OVERFLOW_ERROR if map capacity exceeded,
+ * ADT_INVALID_ARGUMENT_ERROR if self or pBegin is NULL).
  */
 adt_error_t adt_u16Map_insert(adt_u16Map_t *self, const uint16_t key, void *val);
 
@@ -232,5 +237,4 @@ void adt_u16Map_remove_val(adt_u16Map_t *self, const void *val);
 }
 #endif
 
-#endif //ADT_MAP_H
-
+#endif // ADT_MAP_H

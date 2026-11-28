@@ -1,38 +1,39 @@
 /*****************************************************************************
-* \file      adt_bytes.h
-* \author    Conny Gustafsson
-* \date      2019-08-13
-* \brief     An immutable byte array
-*
-* Copyright (c) 2019-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_bytes.h
+ * \author    Conny Gustafsson
+ * \date      2019-08-13
+ * \brief     An immutable byte array
+ *
+ * Copyright (c) 2019-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_BYTES_H
 #define ADT_BYTES_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC CONSTANTS AND DATA TYPES
 //////////////////////////////////////////////////////////////////////////////
-//forward declarations
+// forward declarations
 struct adt_bytearray_tag;
 
 
 typedef struct adt_bytes_tag
 {
-   uint32_t dataLen;
-   uint8_t *dataBuf;
+  uint32_t dataLen;
+  uint8_t *dataBuf;
 } adt_bytes_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -119,7 +120,7 @@ bool adt_bytes_is_empty(const adt_bytes_t *self);
  * \param self Pointer to the bytes object.
  * \return Const pointer to internal byte buffer, or NULL if empty or self is NULL.
  */
-const uint8_t* adt_bytes_const_data(const adt_bytes_t *self);
+const uint8_t *adt_bytes_const_data(const adt_bytes_t *self);
 
 /**
  * \brief Converts the immutable bytes object into a mutable adt_bytearray_t on the heap.
@@ -152,4 +153,4 @@ bool adt_bytes_data_equals(const adt_bytes_t *self, const uint8_t *data, const u
 }
 #endif
 
-#endif //ADT_BYTES_H
+#endif // ADT_BYTES_H

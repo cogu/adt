@@ -1,25 +1,26 @@
 /*****************************************************************************
-* \file      adt_range_list.h
-* \author    Conny Gustafsson
-* \date      2026-11-08
-* \brief     Disjoint sorted range list containers (16-bit and 32-bit offsets)
-*
-* Copyright (c) 2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_range_list.h
+ * \author    Conny Gustafsson
+ * \date      2026-11-08
+ * \brief     Disjoint sorted range list containers (16-bit and 32-bit offsets)
+ *
+ * Copyright (c) 2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_RANGE_LIST_H
 #define ADT_RANGE_LIST_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -31,8 +32,8 @@ extern "C" {
  */
 typedef struct adt_u16_range_tag
 {
-   uint16_t start;  /**< Start offset of range */
-   uint16_t length; /**< Length of range in bytes */
+  uint16_t start;  /**< Start offset of range */
+  uint16_t length; /**< Length of range in bytes */
 } adt_u16_range_t;
 
 /**
@@ -40,9 +41,9 @@ typedef struct adt_u16_range_tag
  */
 typedef struct adt_u16_range_list_tag
 {
-   adt_u16_range_t *ranges; /**< Dynamic array of non-overlapping, sorted ranges */
-   uint32_t num_ranges;     /**< Number of active ranges */
-   uint32_t capacity;       /**< Allocated capacity in terms of range count */
+  adt_u16_range_t *ranges; /**< Dynamic array of non-overlapping, sorted ranges */
+  uint32_t num_ranges;     /**< Number of active ranges */
+  uint32_t capacity;       /**< Allocated capacity in terms of range count */
 } adt_u16_range_list_t;
 
 /**
@@ -50,8 +51,8 @@ typedef struct adt_u16_range_list_tag
  */
 typedef struct adt_u32_range_tag
 {
-   uint32_t start;  /**< Start offset of range */
-   uint32_t length; /**< Length of range in bytes */
+  uint32_t start;  /**< Start offset of range */
+  uint32_t length; /**< Length of range in bytes */
 } adt_u32_range_t;
 
 /**
@@ -59,9 +60,9 @@ typedef struct adt_u32_range_tag
  */
 typedef struct adt_u32_range_list_tag
 {
-   adt_u32_range_t *ranges; /**< Dynamic array of non-overlapping, sorted ranges */
-   uint32_t num_ranges;     /**< Number of active ranges */
-   uint32_t capacity;       /**< Allocated capacity in terms of range count */
+  adt_u32_range_t *ranges; /**< Dynamic array of non-overlapping, sorted ranges */
+  uint32_t num_ranges;     /**< Number of active ranges */
+  uint32_t capacity;       /**< Allocated capacity in terms of range count */
 } adt_u32_range_list_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -84,7 +85,7 @@ void adt_u16_range_list_destroy(adt_u16_range_list_t *self);
  * \brief Allocates and initializes a new 16-bit range list on the heap.
  * \return Pointer to newly allocated range list, or NULL on memory failure.
  */
-adt_u16_range_list_t* adt_u16_range_list_new(void);
+adt_u16_range_list_t *adt_u16_range_list_new(void);
 
 /**
  * \brief Frees a heap-allocated 16-bit range list.
@@ -122,7 +123,8 @@ adt_error_t adt_u16_range_list_reserve(adt_u16_range_list_t *self, const uint32_
  * \return ADT_NO_ERROR on success, ADT_OVERFLOW_ERROR if start + length > UINT16_MAX,
  *         or ADT_MEM_ERROR on allocation failure.
  */
-adt_error_t adt_u16_range_list_insert(adt_u16_range_list_t *self, const uint16_t start, const uint16_t length, const uint16_t max_gap);
+adt_error_t adt_u16_range_list_insert(
+  adt_u16_range_list_t *self, const uint16_t start, const uint16_t length, const uint16_t max_gap);
 
 /**
  * \brief Returns the number of distinct ranges in the list.
@@ -145,7 +147,8 @@ bool adt_u16_range_list_is_empty(const adt_u16_range_list_t *self);
  * \param[out] range Output pointer where range data will be copied.
  * \return ADT_NO_ERROR on success, ADT_INDEX_OUT_OF_BOUNDS_ERROR if index is invalid.
  */
-adt_error_t adt_u16_range_list_get_range(const adt_u16_range_list_t *self, const uint32_t index, adt_u16_range_t *range);
+adt_error_t adt_u16_range_list_get_range(
+  const adt_u16_range_list_t *self, const uint32_t index, adt_u16_range_t *range);
 
 /**
  * \brief Returns a direct pointer to the range element at index.
@@ -153,7 +156,7 @@ adt_error_t adt_u16_range_list_get_range(const adt_u16_range_list_t *self, const
  * \param index Zero-based index (0..num_ranges-1).
  * \return Pointer to range element, or NULL if index is out of bounds.
  */
-const adt_u16_range_t* adt_u16_range_list_at(const adt_u16_range_list_t *self, const uint32_t index);
+const adt_u16_range_t *adt_u16_range_list_at(const adt_u16_range_list_t *self, const uint32_t index);
 
 /**
  * \brief Finds the index of the range containing the specified byte offset via binary search.
@@ -198,7 +201,7 @@ void adt_u32_range_list_destroy(adt_u32_range_list_t *self);
  * \brief Allocates and initializes a new 32-bit range list on the heap.
  * \return Pointer to newly allocated range list, or NULL on memory failure.
  */
-adt_u32_range_list_t* adt_u32_range_list_new(void);
+adt_u32_range_list_t *adt_u32_range_list_new(void);
 
 /**
  * \brief Frees a heap-allocated 32-bit range list.
@@ -236,7 +239,8 @@ adt_error_t adt_u32_range_list_reserve(adt_u32_range_list_t *self, const uint32_
  * \return ADT_NO_ERROR on success, ADT_OVERFLOW_ERROR if start + length > UINT32_MAX,
  *         or ADT_MEM_ERROR on allocation failure.
  */
-adt_error_t adt_u32_range_list_insert(adt_u32_range_list_t *self, const uint32_t start, const uint32_t length, const uint32_t max_gap);
+adt_error_t adt_u32_range_list_insert(
+  adt_u32_range_list_t *self, const uint32_t start, const uint32_t length, const uint32_t max_gap);
 
 /**
  * \brief Returns the number of distinct ranges in the list.
@@ -259,7 +263,8 @@ bool adt_u32_range_list_is_empty(const adt_u32_range_list_t *self);
  * \param[out] range Output pointer where range data will be copied.
  * \return ADT_NO_ERROR on success, ADT_INDEX_OUT_OF_BOUNDS_ERROR if index is invalid.
  */
-adt_error_t adt_u32_range_list_get_range(const adt_u32_range_list_t *self, const uint32_t index, adt_u32_range_t *range);
+adt_error_t adt_u32_range_list_get_range(
+  const adt_u32_range_list_t *self, const uint32_t index, adt_u32_range_t *range);
 
 /**
  * \brief Returns a direct pointer to the range element at index.
@@ -267,7 +272,7 @@ adt_error_t adt_u32_range_list_get_range(const adt_u32_range_list_t *self, const
  * \param index Zero-based index (0..num_ranges-1).
  * \return Pointer to range element, or NULL if index is out of bounds.
  */
-const adt_u32_range_t* adt_u32_range_list_at(const adt_u32_range_list_t *self, const uint32_t index);
+const adt_u32_range_t *adt_u32_range_list_at(const adt_u32_range_list_t *self, const uint32_t index);
 
 /**
  * \brief Finds the index of the range containing the specified byte offset via binary search.
@@ -297,4 +302,3 @@ uint64_t adt_u32_range_list_total_length(const adt_u32_range_list_t *self);
 #endif
 
 #endif // ADT_RANGE_LIST_H
-

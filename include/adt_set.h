@@ -1,26 +1,27 @@
 /*****************************************************************************
-* \file      adt_set.h
-* \author    Conny Gustafsson
-* \date      2018-07-27
-* \brief     Set container for 32-bit unsigned integers
-*
-* Copyright (c) 2018-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_set.h
+ * \author    Conny Gustafsson
+ * \date      2018-07-27
+ * \brief     Set container for 32-bit unsigned integers
+ *
+ * Copyright (c) 2018-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_SET_H
 #define ADT_SET_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
+#include "adt_error.h"
 #include <stdbool.h>
 #include <stddef.h>
-#include "adt_error.h"
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -34,9 +35,9 @@ extern "C" {
  */
 typedef struct adt_u32Set_tag
 {
-   uint32_t *pAlloc;    /**< Dynamic array of unique sorted uint32_t elements */
-   int32_t s32AllocLen; /**< Allocated capacity */
-   int32_t s32CurLen;   /**< Current number of elements */
+  uint32_t *pAlloc;    /**< Dynamic array of unique sorted uint32_t elements */
+  int32_t s32AllocLen; /**< Allocated capacity */
+  int32_t s32CurLen;   /**< Current number of elements */
 } adt_u32Set_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -62,7 +63,7 @@ void adt_u32Set_destroy(adt_u32Set_t *self);
  *
  * @return Pointer to newly allocated adt_u32Set_t, or NULL if memory allocation fails.
  */
-adt_u32Set_t* adt_u32Set_new(void);
+adt_u32Set_t *adt_u32Set_new(void);
 
 /**
  * Destroys the set and frees the set container memory.
@@ -103,7 +104,8 @@ void adt_u32Set_clear(adt_u32Set_t *self);
  *
  * @param self Pointer to the set.
  * @param val Value to insert.
- * @return Error code (ADT_NO_ERROR on success or duplicate, ADT_MEM_ERROR on allocation failure, ADT_OVERFLOW_ERROR if full, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * @return Error code (ADT_NO_ERROR on success or duplicate, ADT_MEM_ERROR on allocation failure, ADT_OVERFLOW_ERROR if
+ * full, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
  */
 adt_error_t adt_u32Set_insert(adt_u32Set_t *self, const uint32_t val);
 
@@ -146,5 +148,4 @@ uint32_t adt_u32Set_value(const adt_u32Set_t *self, const int32_t index);
 }
 #endif
 
-#endif //ADT_SET_H
-
+#endif // ADT_SET_H

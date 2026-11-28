@@ -1,26 +1,27 @@
 /*****************************************************************************
-* \file      adt_streambuffer.h
-* \author    Conny Gustafsson
-* \date      2026-09-10
-* \brief     Rolling multi-slab byte stream buffer for zero-copy I/O
-*
-* Copyright (c) 2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_streambuffer.h
+ * \author    Conny Gustafsson
+ * \date      2026-09-10
+ * \brief     Rolling multi-slab byte stream buffer for zero-copy I/O
+ *
+ * Copyright (c) 2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_STREAMBUFFER_H
 #define ADT_STREAMBUFFER_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
-#include "adt_error.h"
 #include "adt_bytearray.h"
+#include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -41,12 +42,12 @@ extern "C" {
  */
 typedef struct adt_streambuffer_tag
 {
-   adt_bytearray_t slabs[ADT_STREAMBUFFER_NUM_SLABS];
-   uint32_t default_slab_size;  /**< Baseline allocation size for each slab */
-   uint32_t max_retained_size;  /**< Hysteresis threshold: slabs exceeding this shrink upon drain */
-   uint8_t  write_slab_idx;     /**< Index of slab currently accepting writes (0..1) */
-   uint8_t  read_slab_idx;      /**< Index of slab currently being read (0..1) */
-   uint32_t read_pos;           /**< Number of bytes already consumed from slabs[read_slab_idx] */
+  adt_bytearray_t slabs[ADT_STREAMBUFFER_NUM_SLABS];
+  uint32_t default_slab_size;  /**< Baseline allocation size for each slab */
+  uint32_t max_retained_size;  /**< Hysteresis threshold: slabs exceeding this shrink upon drain */
+  uint8_t write_slab_idx;     /**< Index of slab currently accepting writes (0..1) */
+  uint8_t read_slab_idx;      /**< Index of slab currently being read (0..1) */
+  uint32_t read_pos;           /**< Number of bytes already consumed from slabs[read_slab_idx] */
 } adt_streambuffer_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -63,7 +64,8 @@ typedef struct adt_streambuffer_tag
  * \param default_slab_size Initial/baseline allocation per slab (0 for default 4096).
  * \param max_retained_size Threshold above which drained slabs shrink (0 for default 16384).
  */
-void adt_streambuffer_create(adt_streambuffer_t *self, const uint32_t default_slab_size, const uint32_t max_retained_size);
+void adt_streambuffer_create(
+  adt_streambuffer_t *self, const uint32_t default_slab_size, const uint32_t max_retained_size);
 
 /**
  * \brief Frees all internal slab allocations.
@@ -77,7 +79,7 @@ void adt_streambuffer_destroy(adt_streambuffer_t *self);
  * \param max_retained_size Threshold above which drained slabs shrink (0 for default 16384).
  * \return Pointer to newly allocated streambuffer, or NULL on allocation failure.
  */
-adt_streambuffer_t* adt_streambuffer_new(const uint32_t default_slab_size, const uint32_t max_retained_size);
+adt_streambuffer_t *adt_streambuffer_new(const uint32_t default_slab_size, const uint32_t max_retained_size);
 
 /**
  * \brief Frees a heap-allocated streambuffer.
@@ -122,7 +124,7 @@ adt_error_t adt_streambuffer_append(adt_streambuffer_t *self, const uint8_t *dat
  * \param[out] avail_bytes Contiguous bytes available for writing.
  * \return Pointer to write buffer, or NULL on memory allocation error.
  */
-uint8_t* adt_streambuffer_write_begin(adt_streambuffer_t *self, const uint32_t min_bytes, uint32_t *avail_bytes);
+uint8_t *adt_streambuffer_write_begin(adt_streambuffer_t *self, const uint32_t min_bytes, uint32_t *avail_bytes);
 
 /**
  * \brief Commits bytes actually written via write_begin.
@@ -143,7 +145,7 @@ adt_error_t adt_streambuffer_write_commit(adt_streambuffer_t *self, const uint32
  * \param[out] avail_bytes Number of contiguous bytes available to read.
  * \return Contiguous pointer to unread data, or NULL if no data available.
  */
-const uint8_t* adt_streambuffer_read_begin(const adt_streambuffer_t *self, uint32_t *avail_bytes);
+const uint8_t *adt_streambuffer_read_begin(const adt_streambuffer_t *self, uint32_t *avail_bytes);
 
 /**
  * \brief Advances read position after consumer parses bytes.

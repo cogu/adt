@@ -1,13 +1,13 @@
 /*****************************************************************************
-* \file      perf_adt_set.h
-* \author    Conny Gustafsson
-* \date      2026-09-06
-* \brief     Performance benchmark for adt_u32Set_t
-*
-* Copyright (c) 2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      perf_adt_set.h
+ * \author    Conny Gustafsson
+ * \date      2026-09-06
+ * \brief     Performance benchmark for adt_u32Set_t
+ *
+ * Copyright (c) 2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef PERF_ADT_SET_H
 #define PERF_ADT_SET_H
 

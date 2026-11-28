@@ -1,25 +1,26 @@
 /*****************************************************************************
-* \file      adt_partition.h
-* \author    Conny Gustafsson
-* \date      2026-10-03
-* \brief     Contiguous partition index containers (16-bit and 32-bit offsets)
-*
-* Copyright (c) 2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_partition.h
+ * \author    Conny Gustafsson
+ * \date      2026-10-03
+ * \brief     Contiguous partition index containers (16-bit and 32-bit offsets)
+ *
+ * Copyright (c) 2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_PARTITION_H
 #define ADT_PARTITION_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -34,10 +35,10 @@ extern "C" {
  */
 typedef struct adt_u16_partition_tag
 {
-   uint16_t *start_offsets; /**< Dynamic array of segment boundary start offsets (size: num_segments + 1) */
-   uint32_t num_segments;   /**< Number of active segments */
-   uint32_t capacity;       /**< Allocated capacity in terms of segment count */
-   uint16_t total_size;     /**< Total accumulated size of all partitioned segments */
+  uint16_t *start_offsets; /**< Dynamic array of segment boundary start offsets (size: num_segments + 1) */
+  uint32_t num_segments;   /**< Number of active segments */
+  uint32_t capacity;       /**< Allocated capacity in terms of segment count */
+  uint16_t total_size;     /**< Total accumulated size of all partitioned segments */
 } adt_u16_partition_t;
 
 /**
@@ -48,10 +49,10 @@ typedef struct adt_u16_partition_tag
  */
 typedef struct adt_u32_partition_tag
 {
-   uint32_t *start_offsets; /**< Dynamic array of segment boundary start offsets (size: num_segments + 1) */
-   uint32_t num_segments;   /**< Number of active segments */
-   uint32_t capacity;       /**< Allocated capacity in terms of segment count */
-   uint32_t total_size;     /**< Total accumulated size of all partitioned segments */
+  uint32_t *start_offsets; /**< Dynamic array of segment boundary start offsets (size: num_segments + 1) */
+  uint32_t num_segments;   /**< Number of active segments */
+  uint32_t capacity;       /**< Allocated capacity in terms of segment count */
+  uint32_t total_size;     /**< Total accumulated size of all partitioned segments */
 } adt_u32_partition_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -74,7 +75,7 @@ void adt_u16_partition_destroy(adt_u16_partition_t *self);
  * \brief Allocates and initializes a new 16-bit partition on the heap.
  * \return Pointer to newly allocated partition, or NULL on memory failure.
  */
-adt_u16_partition_t* adt_u16_partition_new(void);
+adt_u16_partition_t *adt_u16_partition_new(void);
 
 /**
  * \brief Frees a heap-allocated 16-bit partition.
@@ -148,7 +149,8 @@ bool adt_u16_partition_is_empty(const adt_u16_partition_t *self);
  * \param[out] length Output pointer for segment length (optional, can be NULL).
  * \return ADT_NO_ERROR on success, ADT_INDEX_OUT_OF_BOUNDS_ERROR if index is invalid.
  */
-adt_error_t adt_u16_partition_get_segment(const adt_u16_partition_t *self, const uint32_t index, uint16_t *start_offset, uint16_t *length);
+adt_error_t adt_u16_partition_get_segment(
+  const adt_u16_partition_t *self, const uint32_t index, uint16_t *start_offset, uint16_t *length);
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTION PROTOTYPES: adt_u32_partition_t
@@ -170,7 +172,7 @@ void adt_u32_partition_destroy(adt_u32_partition_t *self);
  * \brief Allocates and initializes a new 32-bit partition on the heap.
  * \return Pointer to newly allocated partition, or NULL on memory failure.
  */
-adt_u32_partition_t* adt_u32_partition_new(void);
+adt_u32_partition_t *adt_u32_partition_new(void);
 
 /**
  * \brief Frees a heap-allocated 32-bit partition.
@@ -244,7 +246,8 @@ bool adt_u32_partition_is_empty(const adt_u32_partition_t *self);
  * \param[out] length Output pointer for segment length (optional, can be NULL).
  * \return ADT_NO_ERROR on success, ADT_INDEX_OUT_OF_BOUNDS_ERROR if index is invalid.
  */
-adt_error_t adt_u32_partition_get_segment(const adt_u32_partition_t *self, const uint32_t index, uint32_t *start_offset, uint32_t *length);
+adt_error_t adt_u32_partition_get_segment(
+  const adt_u32_partition_t *self, const uint32_t index, uint32_t *start_offset, uint32_t *length);
 
 #ifdef __cplusplus
 }

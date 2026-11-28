@@ -1,0 +1,10 @@
+# Third-party test utilities
+test/CMemLeak.c
+test/CMemLeak.h
+test/CuTest.c
+test/CuTest.h
+
+# Build directories
+build/**
+build-*/**
+docs/_build/**

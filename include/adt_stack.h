@@ -1,37 +1,39 @@
 /*****************************************************************************
-* \file      adt_stack.h
-* \author    Conny Gustafsson
-* \date      2013-07-21
-* \brief     stack data structure
-*
-* Copyright (c) 2013-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_stack.h
+ * \author    Conny Gustafsson
+ * \date      2013-07-21
+ * \brief     stack data structure
+ *
+ * Copyright (c) 2013-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_STACK_H__
 #define ADT_STACK_H__
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC CONSTANTS AND DATA TYPES
 //////////////////////////////////////////////////////////////////////////////
 
-typedef struct adt_stack_tag{
- void **ppAlloc;  //array of (void*)
- uint32_t u32AllocLen; //number of elements allocated
- uint32_t u32CurLen; //number of elements currently in the stack
- uint32_t u32MinLen; //minimum (reserved) number of items in stack
- void (*pDestructor)(void*);
+typedef struct adt_stack_tag
+{
+  void **ppAlloc;  // array of (void*)
+  uint32_t u32AllocLen; // number of elements allocated
+  uint32_t u32CurLen; // number of elements currently in the stack
+  uint32_t u32MinLen; // minimum (reserved) number of items in stack
+  void (*pDestructor)(void *);
 } adt_stack_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -44,14 +46,14 @@ typedef struct adt_stack_tag{
  * \param destructor Optional destructor callback function for element cleanup, or NULL.
  * \return Pointer to newly allocated stack, or NULL on failure.
  */
-adt_stack_t *adt_stack_new(void (*destructor)(void*));
+adt_stack_t *adt_stack_new(void (*destructor)(void *));
 
 /**
  * \brief Destroys all elements using the configured destructor, frees internal buffer, and frees self.
  *
  * \param self Pointer to the stack to delete.
  */
-void    adt_stack_delete(adt_stack_t *self);
+void adt_stack_delete(adt_stack_t *self);
 
 /**
  * \brief Type-erased destructor wrapper for adt_stack_delete.
@@ -60,7 +62,7 @@ void    adt_stack_delete(adt_stack_t *self);
  *
  * \param arg Pointer to the stack (cast to void*).
  */
-void    adt_stack_vdelete(void *arg);
+void adt_stack_vdelete(void *arg);
 
 /**
  * \brief Initializes a stack instance in place (stack or embedded allocation).
@@ -68,31 +70,32 @@ void    adt_stack_vdelete(void *arg);
  * \param self Pointer to an existing adt_stack_t instance.
  * \param destructor Optional destructor callback function for element cleanup, or NULL.
  */
-void  adt_stack_create(adt_stack_t *self, void (*destructor)(void*));
+void adt_stack_create(adt_stack_t *self, void (*destructor)(void *));
 
 /**
  * \brief Destroys all elements using the configured destructor and frees the internal buffer. Does not free self.
  *
  * \param self Pointer to the stack to destroy.
  */
-void  adt_stack_destroy(adt_stack_t *self);
+void adt_stack_destroy(adt_stack_t *self);
 
 /**
  * \brief Destroys all elements and clears the stack.
  *
  * \param self Pointer to the stack.
  */
-void  adt_stack_clear(adt_stack_t *self);
+void adt_stack_clear(adt_stack_t *self);
 
 
-//Accessors
+// Accessors
 
 /**
  * \brief Pushes an element pointer onto the top of the stack.
  *
  * \param self Pointer to the stack.
  * \param val Element pointer to push.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * is NULL).
  */
 adt_error_t adt_stack_push(adt_stack_t *self, void *val);
 
@@ -112,14 +115,15 @@ void *adt_stack_top(const adt_stack_t *self);
  */
 void *adt_stack_pop(adt_stack_t *self);
 
-//Utility functions
+// Utility functions
 
 /**
  * \brief Ensures that the stack has at least length capacity allocated.
  *
  * \param self Pointer to the stack.
  * \param length Desired minimum capacity.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * is NULL).
  */
 adt_error_t adt_stack_reserve(adt_stack_t *self, const uint32_t length);
 
@@ -128,7 +132,8 @@ adt_error_t adt_stack_reserve(adt_stack_t *self, const uint32_t length);
  *
  * \param self Pointer to the stack.
  * \param length New allocated capacity.
- * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
+ * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self
+ * is NULL).
  */
 adt_error_t adt_stack_resize(adt_stack_t *self, const uint32_t length);
 
@@ -155,4 +160,4 @@ bool adt_stack_is_empty(const adt_stack_t *self);
 }
 #endif
 
-#endif //ADT_STACK_H__
+#endif // ADT_STACK_H__

@@ -1,25 +1,26 @@
 /*****************************************************************************
-* \file      adt_ringbuf.h
-* \author    Conny Gustafsson
-* \date      2013-12-19
-* \brief     Ringbuffer data structure
-*
-* Copyright (c) 2013-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_ringbuf.h
+ * \author    Conny Gustafsson
+ * \date      2013-12-19
+ * \brief     Ringbuffer data structure
+ *
+ * Copyright (c) 2013-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_RINGBUF_H__
 #define ADT_RINGBUF_H__
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -31,16 +32,16 @@ extern "C" {
  * @{
  */
 #ifndef BUF_E_OK
-#define BUF_E_OK        ADT_NO_ERROR               /**< Operation completed successfully. */
+# define BUF_E_OK ADT_NO_ERROR               /**< Operation completed successfully. */
 #endif
 #ifndef BUF_E_NOT_OK
-#define BUF_E_NOT_OK    ADT_INVALID_ARGUMENT_ERROR /**< Operation failed due to invalid arguments or allocation error. */
+# define BUF_E_NOT_OK ADT_INVALID_ARGUMENT_ERROR /**< Operation failed (invalid arguments or allocation error). */
 #endif
 #ifndef BUF_E_OVERFLOW
-#define BUF_E_OVERFLOW  ADT_OVERFLOW_ERROR         /**< Ring buffer is full; element cannot be inserted. */
+# define BUF_E_OVERFLOW ADT_OVERFLOW_ERROR         /**< Ring buffer is full; element cannot be inserted. */
 #endif
 #ifndef BUF_E_UNDERFLOW
-#define BUF_E_UNDERFLOW ADT_UNDERFLOW_ERROR        /**< Ring buffer is empty; element cannot be removed or peeked. */
+# define BUF_E_UNDERFLOW ADT_UNDERFLOW_ERROR        /**< Ring buffer is empty; element cannot be removed or peeked. */
 #endif
 /** @} */
 
@@ -55,12 +56,12 @@ typedef adt_error_t adt_buf_err_t;
  */
 typedef struct adt_rbfs_tag
 {
-   uint8_t* u8Buffer;      /**< Pointer to caller-supplied storage buffer */
-   uint8_t* u8WritePtr;    /**< Pointer to next insertion position */
-   uint8_t* u8ReadPtr;     /**< Pointer to next extraction position */
-   uint16_t u16MaxNumElem; /**< Maximum number of elements buffer can hold */
-   uint16_t u16NumElem;    /**< Current number of elements stored */
-   uint8_t u8ElemSize;     /**< Size of each element in bytes */
+  uint8_t *u8Buffer;      /**< Pointer to caller-supplied storage buffer */
+  uint8_t *u8WritePtr;    /**< Pointer to next insertion position */
+  uint8_t *u8ReadPtr;     /**< Pointer to next extraction position */
+  uint16_t u16MaxNumElem; /**< Maximum number of elements buffer can hold */
+  uint16_t u16NumElem;    /**< Current number of elements stored */
+  uint8_t u8ElemSize;     /**< Size of each element in bytes */
 } adt_rbfs_t;
 
 /**
@@ -69,30 +70,30 @@ typedef struct adt_rbfs_tag
  */
 typedef struct adt_rbfu16_tag
 {
-   uint16_t* u16Buffer;    /**< Pointer to caller-supplied uint16_t buffer */
-   uint16_t* u16WritePtr;   /**< Pointer to next insertion position */
-   uint16_t* u16ReadPtr;    /**< Pointer to next extraction position */
-   uint16_t u16MaxNumElem; /**< Maximum number of uint16_t elements buffer can hold */
-   uint16_t u16NumElem;    /**< Current number of uint16_t elements stored */
+  uint16_t *u16Buffer;    /**< Pointer to caller-supplied uint16_t buffer */
+  uint16_t *u16WritePtr;   /**< Pointer to next insertion position */
+  uint16_t *u16ReadPtr;    /**< Pointer to next extraction position */
+  uint16_t u16MaxNumElem; /**< Maximum number of uint16_t elements buffer can hold */
+  uint16_t u16NumElem;    /**< Current number of uint16_t elements stored */
 } adt_rbfu16_t;
 
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
 
-#define ADT_RBFSH_MIN_NUM_ELEMS_DEFAULT 10   /**< Default initial element capacity (1-65535) */
-#define ADT_RBFSH_MAX_NUM_ELEM_DEFAULT 65535 /**< Default maximum element capacity (1-65535) */
+# define ADT_RBFSH_MIN_NUM_ELEMS_DEFAULT 10   /**< Default initial element capacity (1-65535) */
+# define ADT_RBFSH_MAX_NUM_ELEM_DEFAULT 65535 /**< Default maximum element capacity (1-65535) */
 
 /**
  * Dynamically resizing heap-managed circular FIFO ring buffer for fixed-size elements.
  */
 typedef struct adt_rbfh_tag
 {
-   uint8_t* u8AllocBuf;    /**< Heap-allocated storage buffer */
-   uint8_t* u8WritePtr;    /**< Pointer to next insertion position */
-   uint8_t* u8ReadPtr;     /**< Pointer to next extraction position */
-   uint16_t u16AllocLen;   /**< Current allocated capacity in elements */
-   uint16_t u16MaxNumElem; /**< Upper bound on element capacity */
-   uint16_t u16NumElem;    /**< Current number of elements stored */
-   uint8_t u8ElemSize;     /**< Size of each element in bytes */
+  uint8_t *u8AllocBuf;    /**< Heap-allocated storage buffer */
+  uint8_t *u8WritePtr;    /**< Pointer to next insertion position */
+  uint8_t *u8ReadPtr;     /**< Pointer to next extraction position */
+  uint16_t u16AllocLen;   /**< Current allocated capacity in elements */
+  uint16_t u16MaxNumElem; /**< Upper bound on element capacity */
+  uint16_t u16NumElem;    /**< Current number of elements stored */
+  uint8_t u8ElemSize;     /**< Size of each element in bytes */
 } adt_rbfh_t;
 #endif
 
@@ -283,7 +284,8 @@ adt_buf_err_t adt_rbfh_create(adt_rbfh_t *self, const uint8_t elem_size);
  * @param max_num_elems Maximum element capacity before growth is capped (0 for no upper limit up to 65535).
  * @return BUF_E_OK (0) on success, or BUF_E_NOT_OK (1) on allocation failure or invalid argument.
  */
-adt_buf_err_t adt_rbfh_create_with_params(adt_rbfh_t *self, const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems);
+adt_buf_err_t adt_rbfh_create_with_params(
+  adt_rbfh_t *self, const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems);
 
 /**
  * Releases heap memory allocated by the ring buffer's internal storage.
@@ -308,7 +310,8 @@ adt_rbfh_t *adt_rbfh_new(const uint8_t elem_size);
  * @param max_num_elems Maximum element capacity (0 for unlimited up to 65535).
  * @return Pointer to newly allocated adt_rbfh_t, or NULL on allocation failure.
  */
-adt_rbfh_t *adt_rbfh_new_with_params(const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems);
+adt_rbfh_t *adt_rbfh_new_with_params(
+  const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems);
 
 /**
  * Releases internal storage and frees the heap-allocated ring buffer object itself.
@@ -400,11 +403,10 @@ bool adt_rbfh_is_full(const adt_rbfh_t *self);
 # ifdef UNIT_TEST
 uint16_t adt_rbfh_nextLen(const uint16_t wanted);
 # endif
-#endif //ADT_RBFH_ENABLE
+#endif // ADT_RBFH_ENABLE
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif //ADT_RINGBUF_H__
-
+#endif // ADT_RINGBUF_H__

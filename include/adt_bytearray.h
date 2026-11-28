@@ -1,39 +1,40 @@
 /*****************************************************************************
-* \file      adt_bytearray.h
-* \author    Conny Gustafsson
-* \date      2015-02-05
-* \brief     A mutable byte array
-*
-* Copyright (c) 2015-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_bytearray.h
+ * \author    Conny Gustafsson
+ * \date      2015-02-05
+ * \brief     A mutable byte array
+ *
+ * Copyright (c) 2015-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_BYTEARRAY_H
 #define ADT_BYTEARRAY_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC CONSTANTS AND DATA TYPES
 //////////////////////////////////////////////////////////////////////////////
-//forward declarations
+// forward declarations
 struct adt_bytes_tag;
 
 typedef struct adt_bytearray_tag
 {
-   uint8_t *pData;
-   uint32_t u32CurLen;
-   uint32_t u32AllocLen;
-   uint32_t u32GrowSize;
+  uint8_t *pData;
+  uint32_t u32CurLen;
+  uint32_t u32AllocLen;
+  uint32_t u32GrowSize;
 } adt_bytearray_t;
 
 
@@ -72,7 +73,8 @@ adt_bytearray_t *adt_bytearray_new(void);
 adt_bytearray_t *adt_bytearray_make(const uint8_t *data, const uint32_t num_bytes);
 
 /**
- * \brief Creates a new heap-allocated byte array initialized with the contents of a null-terminated C string (excluding the null terminator).
+ * \brief Creates a new heap-allocated byte array initialized with the contents of a null-terminated C string (excluding
+ * the null terminator).
  *
  * \param cstr Source null-terminated C string.
  * \return Newly allocated byte array, or NULL on failure.
@@ -243,10 +245,10 @@ bool adt_bytearray_data_equals(const adt_bytearray_t *self, const uint8_t *data,
  * \param self Pointer to the byte array.
  * \return Pointer to newly allocated adt_bytes_t object.
  */
-struct adt_bytes_tag* adt_bytearray_bytes(const adt_bytearray_t *self);
+struct adt_bytes_tag *adt_bytearray_bytes(const adt_bytearray_t *self);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif //ADT_BYTEARRAY_H
+#endif // ADT_BYTEARRAY_H

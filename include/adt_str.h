@@ -1,26 +1,27 @@
 /*****************************************************************************
-* \file      adt_str.h
-* \author    Conny Gustafsson
-* \date      2013-06-01
-* \brief     String Container
-*
-* Copyright (c) 2013-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      adt_str.h
+ * \author    Conny Gustafsson
+ * \date      2013-06-01
+ * \brief     String Container
+ *
+ * Copyright (c) 2013-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef ADT_STR_H__
 #define ADT_STR_H__
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_bytearray.h"
 #include "adt_error.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -28,26 +29,27 @@ extern "C" {
 //////////////////////////////////////////////////////////////////////////////
 
 typedef uint8_t adt_str_encoding_t;
-#define ADT_STR_ENCODING_UNKNOWN ((adt_str_encoding_t) 0u) //Unknown/unsupported encoding
-#define ADT_STR_ENCODING_ASCII   ((adt_str_encoding_t) 1u) //all characters in string are in the range 0..127
-#define ADT_STR_ENCODING_UTF8    ((adt_str_encoding_t) 2u) //string is encoded using utf-8
-#define ADT_STR_ENCODING_UTF16   ((adt_str_encoding_t) 3u) //string is encoded using utf-16
+#define ADT_STR_ENCODING_UNKNOWN ((adt_str_encoding_t)0u) // Unknown/unsupported encoding
+#define ADT_STR_ENCODING_ASCII ((adt_str_encoding_t)1u) // all characters in string are in the range 0..127
+#define ADT_STR_ENCODING_UTF8 ((adt_str_encoding_t)2u) // string is encoded using utf-8
+#define ADT_STR_ENCODING_UTF16 ((adt_str_encoding_t)3u) // string is encoded using utf-16
 
 #define ADT_UTF8_INVALID_ARGUMENT -1
 #define ADT_UTF8_INVALID_ENCODING -2
 
-typedef struct adt_str_tag {
-     int32_t s32Cur;   //Current size of the string (s32Cur<=s32Size)
-     int32_t s32Size;  //Size of the allocated array
-     uint8_t *pAlloc;  //Allocated array
-     adt_error_t last_error;
-     adt_str_encoding_t encoding;
+typedef struct adt_str_tag
+{
+  int32_t s32Cur;   // Current size of the string (s32Cur<=s32Size)
+  int32_t s32Size;  // Size of the allocated array
+  uint8_t *pAlloc;  // Allocated array
+  adt_error_t last_error;
+  adt_str_encoding_t encoding;
 } adt_str_t;
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-//forward declarations
+// forward declarations
 struct adt_bytes_tag;
 
 /* constructors */
@@ -447,4 +449,4 @@ void adt_str_test_fail_next_alloc(const bool enable);
 }
 #endif
 
-#endif //ADT_STR_H__
+#endif // ADT_STR_H__

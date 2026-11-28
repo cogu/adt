@@ -1,13 +1,13 @@
 /*****************************************************************************
-* \file      testsuite_adt_ary.c
-* \author    Conny Gustafsson
-* \date      2016-11-20
-* \brief     Unit tests for adt_ary_t
-*
-* Copyright (c) 2016-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      testsuite_adt_ary.c
+ * \author    Conny Gustafsson
+ * \date      2016-11-20
+ * \brief     Unit tests for adt_ary_t
+ *
+ * Copyright (c) 2016-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #ifdef MEM_LEAK_CHECK
-#include "CMemLeak.h"
+# include "CMemLeak.h"
 #endif
 
 
@@ -73,7 +73,8 @@ static int m_numbers[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
-CuSuite *testsuite_adt_ary(void) {
+CuSuite *testsuite_adt_ary(void)
+{
   CuSuite *suite = CuSuiteNew();
 
   SUITE_ADD_TEST(suite, test_adt_ary_new);
@@ -116,7 +117,8 @@ CuSuite *testsuite_adt_ary(void) {
 // PRIVATE FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
 
-static void test_adt_ary_new(CuTest *tc) {
+static void test_adt_ary_new(CuTest *tc)
+{
   adt_ary_t *pArray = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, pArray);
   CuAssertPtrEquals(tc, NULL, pArray->ppAlloc);
@@ -126,7 +128,8 @@ static void test_adt_ary_new(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_push_pop(CuTest *tc) {
+static void test_adt_ary_push_pop(CuTest *tc)
+{
   char *pVal;
   adt_ary_t *pArray = adt_ary_new(vfree);
   CuAssertPtrNotNull(tc, pArray);
@@ -157,7 +160,8 @@ static void test_adt_ary_push_pop(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_push_nullptr(CuTest *tc) {
+static void test_adt_ary_push_nullptr(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, NULL));
@@ -165,7 +169,8 @@ static void test_adt_ary_push_nullptr(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_unshift(CuTest *tc) {
+static void test_adt_ary_unshift(CuTest *tc)
+{
   void **ppVal;
   char *pVal;
   char *tmp;
@@ -175,32 +180,28 @@ static void test_adt_ary_unshift(CuTest *tc) {
   CuAssertIntEquals(tc, 0, adt_ary_length(pArray));
   CuAssertFnPtrEquals(tc, vfree, pArray->pDestructor);
 
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_unshift(pArray, tmp = STRDUP("The")));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_unshift(pArray, tmp = STRDUP("The")));
   CuAssertIntEquals(tc, 1, adt_ary_length(pArray));
   CuAssertPtrNotNull(tc, (ppVal = adt_ary_get(pArray, 0)));
   pVal = (char *)*ppVal;
   CuAssertPtrNotNull(tc, pVal);
   CuAssertStrEquals(tc, "The", pVal);
 
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_unshift(pArray, tmp = STRDUP("quick")));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_unshift(pArray, tmp = STRDUP("quick")));
   CuAssertIntEquals(tc, 2, adt_ary_length(pArray));
   CuAssertPtrNotNull(tc, (ppVal = adt_ary_get(pArray, 0)));
   pVal = (char *)*ppVal;
   CuAssertPtrNotNull(tc, pVal);
   CuAssertStrEquals(tc, "quick", pVal);
 
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_unshift(pArray, tmp = STRDUP("brown")));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_unshift(pArray, tmp = STRDUP("brown")));
   CuAssertIntEquals(tc, 3, adt_ary_length(pArray));
   CuAssertPtrNotNull(tc, (ppVal = adt_ary_get(pArray, 0)));
   pVal = (char *)*ppVal;
   CuAssertPtrNotNull(tc, pVal);
   CuAssertStrEquals(tc, "brown", pVal);
 
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_unshift(pArray, tmp = STRDUP("fox")));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_unshift(pArray, tmp = STRDUP("fox")));
   CuAssertIntEquals(tc, 4, adt_ary_length(pArray));
   CuAssertPtrNotNull(tc, (ppVal = adt_ary_get(pArray, 0)));
   pVal = (char *)*ppVal;
@@ -210,7 +211,8 @@ static void test_adt_ary_unshift(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_shift(CuTest *tc) {
+static void test_adt_ary_shift(CuTest *tc)
+{
   adt_ary_t *pArray = adt_ary_new(vfree);
   int *n1, *n2, *n3, *pVal;
   n1 = malloc(sizeof(*n1));
@@ -245,7 +247,8 @@ static void test_adt_ary_shift(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_resize(CuTest *tc) {
+static void test_adt_ary_resize(CuTest *tc)
+{
   int one = 1;
   int two = 2;
   int three = 3;
@@ -280,7 +283,8 @@ static void test_adt_ary_resize(CuTest *tc) {
   adt_ary_delete(a);
 }
 
-static void test_adt_ary_push_unique(CuTest *tc) {
+static void test_adt_ary_push_unique(CuTest *tc)
+{
   int *a;
   int *b;
   int *c;
@@ -308,7 +312,8 @@ static void test_adt_ary_push_unique(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_remove(CuTest *tc) {
+static void test_adt_ary_remove(CuTest *tc)
+{
   int *a;
   int *b;
   int *c;
@@ -334,8 +339,8 @@ static void test_adt_ary_remove(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_splice_to_empty(CuTest *tc) {
-
+static void test_adt_ary_splice_to_empty(CuTest *tc)
+{
   adt_ary_t *pArray = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, pArray);
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(pArray, &m_numbers[0]));
@@ -345,8 +350,8 @@ static void test_adt_ary_splice_to_empty(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_splice_at_begin(CuTest *tc) {
-
+static void test_adt_ary_splice_at_begin(CuTest *tc)
+{
   adt_ary_t *pArray = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, pArray);
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(pArray, &m_numbers[0]));
@@ -368,8 +373,8 @@ static void test_adt_ary_splice_at_begin(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_splice_at_end(CuTest *tc) {
-
+static void test_adt_ary_splice_at_end(CuTest *tc)
+{
   adt_ary_t *pArray = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, pArray);
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(pArray, &m_numbers[0]));
@@ -391,7 +396,8 @@ static void test_adt_ary_splice_at_end(CuTest *tc) {
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_splice_at_middle(CuTest *tc) {
+static void test_adt_ary_splice_at_middle(CuTest *tc)
+{
   int *n1, *n2, *n3;
   adt_ary_t *pArray = adt_ary_new(vfree);
   n1 = malloc(sizeof(*n1));
@@ -415,11 +421,12 @@ static void test_adt_ary_splice_at_middle(CuTest *tc) {
   CuAssertIntEquals(tc, 2, adt_ary_length(pArray));
   CuAssertPtrEquals(tc, n1, adt_ary_value(pArray, 0));
   CuAssertPtrEquals(tc, n3, adt_ary_value(pArray, 1));
-    
+
   adt_ary_delete(pArray);
 }
 
-static void test_adt_ary_sort_empty_list(CuTest *tc) {
+static void test_adt_ary_sort_empty_list(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(NULL);
 
   CuAssertPtrNotNull(tc, array);
@@ -428,7 +435,8 @@ static void test_adt_ary_sort_empty_list(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_array_with_one_item(CuTest *tc) {
+static void test_adt_ary_sort_array_with_one_item(CuTest *tc)
+{
   int32_t value = 5;
   adt_ary_t *array = adt_ary_new(NULL);
 
@@ -439,12 +447,14 @@ static void test_adt_ary_sort_array_with_one_item(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_array_with_seven_items(CuTest *tc) {
+static void test_adt_ary_sort_array_with_seven_items(CuTest *tc)
+{
   int32_t i;
   int32_t values[] = {7, 8, 5, 2, 4, 6, 3};
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
-  for (i = 0; i < 7; i++) {
+  for (i = 0; i < 7; i++)
+  {
     adt_ary_push(array, &values[i]);
   }
   CuAssertIntEquals(tc, 7, adt_ary_length(array));
@@ -459,12 +469,14 @@ static void test_adt_ary_sort_array_with_seven_items(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_reverse_sort_array_with_seven_items(CuTest *tc) {
+static void test_adt_ary_reverse_sort_array_with_seven_items(CuTest *tc)
+{
   int32_t i;
   int32_t values[] = {7, 8, 5, 2, 4, 6, 3};
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
-  for (i = 0; i < 7; i++) {
+  for (i = 0; i < 7; i++)
+  {
     adt_ary_push(array, &values[i]);
   }
   CuAssertIntEquals(tc, 7, adt_ary_length(array));
@@ -479,7 +491,8 @@ static void test_adt_ary_reverse_sort_array_with_seven_items(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_strings_array_with_four_items(CuTest *tc) {
+static void test_adt_ary_sort_strings_array_with_four_items(CuTest *tc)
+{
   const char *green = "green";
   const char *purple = "purple";
   const char *blue = "blue";
@@ -487,33 +500,27 @@ static void test_adt_ary_sort_strings_array_with_four_items(CuTest *tc) {
 
   adt_ary_t *array = adt_ary_new(adt_str_vdelete);
   CuAssertPtrNotNull(tc, array);
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, adt_str_new_cstr(green)));
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, adt_str_new_cstr(purple)));
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, adt_str_new_cstr(blue)));
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, adt_str_new_cstr(black)));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, adt_str_new_cstr(green)));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, adt_str_new_cstr(purple)));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, adt_str_new_cstr(blue)));
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, adt_str_new_cstr(black)));
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_str_vlt, false));
-  CuAssertStrEquals(tc, "black",
-                    adt_str_cstr((adt_str_t *)adt_ary_value(array, 0)));
-  CuAssertStrEquals(tc, "blue",
-                    adt_str_cstr((adt_str_t *)adt_ary_value(array, 1)));
-  CuAssertStrEquals(tc, "green",
-                    adt_str_cstr((adt_str_t *)adt_ary_value(array, 2)));
-  CuAssertStrEquals(tc, "purple",
-                    adt_str_cstr((adt_str_t *)adt_ary_value(array, 3)));
+  CuAssertStrEquals(tc, "black", adt_str_cstr((adt_str_t *)adt_ary_value(array, 0)));
+  CuAssertStrEquals(tc, "blue", adt_str_cstr((adt_str_t *)adt_ary_value(array, 1)));
+  CuAssertStrEquals(tc, "green", adt_str_cstr((adt_str_t *)adt_ary_value(array, 2)));
+  CuAssertStrEquals(tc, "purple", adt_str_cstr((adt_str_t *)adt_ary_value(array, 3)));
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_with_duplicates(CuTest *tc) {
+static void test_adt_ary_sort_with_duplicates(CuTest *tc)
+{
   int32_t values[] = {5, 1, 3, 5, 2, 1, 4, 3};
   int32_t count = sizeof(values) / sizeof(values[0]);
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     adt_ary_push(array, &values[i]);
   }
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, false));
@@ -539,68 +546,80 @@ static void test_adt_ary_sort_with_duplicates(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_all_identical(CuTest *tc) {
+static void test_adt_ary_sort_all_identical(CuTest *tc)
+{
   int32_t val = 42;
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int32_t i = 0; i < 20; i++) {
+  for (int32_t i = 0; i < 20; i++)
+  {
     adt_ary_push(array, &val);
   }
   CuAssertIntEquals(tc, 20, adt_ary_length(array));
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, false));
-  for (int32_t i = 0; i < 20; i++) {
+  for (int32_t i = 0; i < 20; i++)
+  {
     CuAssertIntEquals(tc, 42, *((int32_t *)adt_ary_value(array, i)));
   }
 
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, true));
-  for (int32_t i = 0; i < 20; i++) {
+  for (int32_t i = 0; i < 20; i++)
+  {
     CuAssertIntEquals(tc, 42, *((int32_t *)adt_ary_value(array, i)));
   }
 
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_already_sorted(CuTest *tc) {
+static void test_adt_ary_sort_already_sorted(CuTest *tc)
+{
   int32_t values[] = {10, 20, 30, 40, 50, 60, 70, 80};
   int32_t count = sizeof(values) / sizeof(values[0]);
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     adt_ary_push(array, &values[i]);
   }
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, false));
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     CuAssertIntEquals(tc, values[i], *((int32_t *)adt_ary_value(array, i)));
   }
 
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, true));
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     CuAssertIntEquals(tc, values[count - 1 - i], *((int32_t *)adt_ary_value(array, i)));
   }
 
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_reversed_input(CuTest *tc) {
+static void test_adt_ary_sort_reversed_input(CuTest *tc)
+{
   int32_t values[] = {80, 70, 60, 50, 40, 30, 20, 10};
   int32_t count = sizeof(values) / sizeof(values[0]);
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     adt_ary_push(array, &values[i]);
   }
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, false));
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     CuAssertIntEquals(tc, (i + 1) * 10, *((int32_t *)adt_ary_value(array, i)));
   }
 
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_sort_large_array(CuTest *tc) {
+static void test_adt_ary_sort_large_array(CuTest *tc)
+{
   const int32_t count = 250;
   int32_t values[250];
   adt_ary_t *array = adt_ary_new(NULL);
@@ -608,7 +627,8 @@ static void test_adt_ary_sort_large_array(CuTest *tc) {
 
   // Pseudo-random distribution
   uint32_t seed = 12345;
-  for (int32_t i = 0; i < count; i++) {
+  for (int32_t i = 0; i < count; i++)
+  {
     seed = seed * 1103515245 + 12345;
     values[i] = (int32_t)(seed % 1000);
     adt_ary_push(array, &values[i]);
@@ -617,7 +637,8 @@ static void test_adt_ary_sort_large_array(CuTest *tc) {
 
   // Ascending sort
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, false));
-  for (int32_t i = 0; i < count - 1; i++) {
+  for (int32_t i = 0; i < count - 1; i++)
+  {
     int32_t a = *((int32_t *)adt_ary_value(array, i));
     int32_t b = *((int32_t *)adt_ary_value(array, i + 1));
     CuAssertTrue(tc, a <= b);
@@ -625,7 +646,8 @@ static void test_adt_ary_sort_large_array(CuTest *tc) {
 
   // Descending sort
   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_sort(array, adt_i32_vlt, true));
-  for (int32_t i = 0; i < count - 1; i++) {
+  for (int32_t i = 0; i < count - 1; i++)
+  {
     int32_t a = *((int32_t *)adt_ary_value(array, i));
     int32_t b = *((int32_t *)adt_ary_value(array, i + 1));
     CuAssertTrue(tc, a >= b);
@@ -634,18 +656,21 @@ static void test_adt_ary_sort_large_array(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static int mock_failing_comparator(const void *a, const void *b) {
+static int mock_failing_comparator(const void *a, const void *b)
+{
   (void)a;
   (void)b;
   return -1;
 }
 
-static void test_adt_ary_sort_compare_error(CuTest *tc) {
+static void test_adt_ary_sort_compare_error(CuTest *tc)
+{
   int32_t values[] = {3, 1, 2};
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int32_t i = 0; i < 3; i++) {
+  for (int32_t i = 0; i < 3; i++)
+  {
     adt_ary_push(array, &values[i]);
   }
   CuAssertIntEquals(tc, ADT_OBJECT_COMPARE_ERROR, adt_ary_sort(array, mock_failing_comparator, false));
@@ -653,19 +678,15 @@ static void test_adt_ary_sort_compare_error(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_index_of(CuTest *tc) {
+static void test_adt_ary_index_of(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, &m_numbers[0])); // index 0
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, &m_numbers[1])); // index 1
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, &m_numbers[2])); // index 2
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, &m_numbers[3])); // index 3
-  CuAssertIntEquals(tc, ADT_NO_ERROR,
-                    adt_ary_push(array, &m_numbers[4])); // index 4
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[0])); // index 0
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[1])); // index 1
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[2])); // index 2
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[3])); // index 3
+  CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[4])); // index 4
   CuAssertIntEquals(tc, 5, adt_ary_length(array));
 
   CuAssertIntEquals(tc, 0, adt_ary_index_of(array, &m_numbers[0]));
@@ -679,10 +700,10 @@ static void test_adt_ary_index_of(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_make(CuTest *tc) {
+static void test_adt_ary_make(CuTest *tc)
+{
   CuAssertPtrEquals(tc, NULL, adt_ary_make(NULL, 5, NULL));
-  CuAssertPtrEquals(tc, NULL,
-                    adt_ary_make((void **)m_numbers, INT32_MAX, NULL));
+  CuAssertPtrEquals(tc, NULL, adt_ary_make((void **)m_numbers, INT32_MAX, NULL));
 
   void *items[3];
   items[0] = STRDUP("apple");
@@ -699,7 +720,8 @@ static void test_adt_ary_make(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_resize_shrink_destructor(CuTest *tc) {
+static void test_adt_ary_resize_shrink_destructor(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(vfree);
   CuAssertPtrNotNull(tc, array);
 
@@ -719,7 +741,8 @@ static void test_adt_ary_resize_shrink_destructor(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_destructor_enable(CuTest *tc) {
+static void test_adt_ary_destructor_enable(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(vfree);
   adt_ary_destructor_enable(array, false);
 
@@ -730,7 +753,8 @@ static void test_adt_ary_destructor_enable(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_vdelete(CuTest *tc) {
+static void test_adt_ary_vdelete(CuTest *tc)
+{
   adt_ary_t *outer = adt_ary_new(adt_ary_vdelete);
   adt_ary_t *inner1 = adt_ary_new(vfree);
   adt_ary_t *inner2 = adt_ary_new(vfree);
@@ -746,7 +770,8 @@ static void test_adt_ary_vdelete(CuTest *tc) {
   adt_ary_delete(outer);
 }
 
-static void test_adt_ary_destructor_query(CuTest *tc) {
+static void test_adt_ary_destructor_query(CuTest *tc)
+{
   // NULL array checks
   CuAssertTrue(tc, !adt_ary_has_destructor(NULL));
   CuAssertTrue(tc, !adt_ary_destructor_is_enabled(NULL));
@@ -781,13 +806,15 @@ static void test_adt_ary_destructor_query(CuTest *tc) {
   adt_ary_delete(array_with_destructor);
 }
 
-static void test_adt_ary_push_growth(CuTest *tc) {
+static void test_adt_ary_push_growth(CuTest *tc)
+{
   const int count = 1000;
   int values[1000];
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int i = 0; i < count; i++) {
+  for (int i = 0; i < count; i++)
+  {
     values[i] = i;
     CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &values[i]));
   }
@@ -796,18 +823,21 @@ static void test_adt_ary_push_growth(CuTest *tc) {
   // With min capacity 4 and doubling, 1000 elements results in capacity 1024
   CuAssertIntEquals(tc, 1024, array->s32AllocLen);
 
-  for (int i = 0; i < count; i++) {
+  for (int i = 0; i < count; i++)
+  {
     CuAssertIntEquals(tc, i, *((int *)adt_ary_value(array, i)));
   }
 
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_push_shift_compaction(CuTest *tc) {
+static void test_adt_ary_push_shift_compaction(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++)
+  {
     CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[i]));
   }
   CuAssertIntEquals(tc, 4, array->s32AllocLen);
@@ -844,7 +874,8 @@ static void test_adt_ary_push_shift_compaction(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_reserve(CuTest *tc) {
+static void test_adt_ary_reserve(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
@@ -861,7 +892,8 @@ static void test_adt_ary_reserve(CuTest *tc) {
   CuAssertIntEquals(tc, 100, array->s32AllocLen);
 
   // Push elements into reserved capacity
-  for (int i = 0; i < 50; i++) {
+  for (int i = 0; i < 50; i++)
+  {
     CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_push(array, &m_numbers[i % 10]));
   }
   CuAssertIntEquals(tc, 50, adt_ary_length(array));
@@ -874,11 +906,13 @@ static void test_adt_ary_reserve(CuTest *tc) {
   adt_ary_delete(array);
 }
 
-static void test_adt_ary_unshift_growth(CuTest *tc) {
+static void test_adt_ary_unshift_growth(CuTest *tc)
+{
   adt_ary_t *array = adt_ary_new(NULL);
   CuAssertPtrNotNull(tc, array);
 
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 10; i++)
+  {
     CuAssertIntEquals(tc, ADT_NO_ERROR, adt_ary_unshift(array, &m_numbers[i]));
   }
   CuAssertIntEquals(tc, 10, adt_ary_length(array));
@@ -886,7 +920,8 @@ static void test_adt_ary_unshift_growth(CuTest *tc) {
   CuAssertIntEquals(tc, 16, array->s32AllocLen);
 
   // Elements should be in reverse order
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 10; i++)
+  {
     CuAssertPtrEquals(tc, &m_numbers[9 - i], adt_ary_value(array, i));
   }
 
