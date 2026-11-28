@@ -30,7 +30,7 @@
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-static bool adt_u32Set_find_index(const adt_u32Set_t *self, uint32_t val, int32_t *out_index);
+static bool adt_u32Set_find_index(const adt_u32Set_t *self, const uint32_t val, int32_t *out_index);
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE VARIABLES
@@ -63,9 +63,9 @@ void adt_u32Set_destroy(adt_u32Set_t *self)
    }
 }
 
-adt_u32Set_t*  adt_u32Set_new(void)
+adt_u32Set_t *adt_u32Set_new(void)
 {
-   adt_u32Set_t *self = (adt_u32Set_t*) malloc(sizeof(adt_u32Set_t));
+   adt_u32Set_t * const self = (adt_u32Set_t*) malloc(sizeof(adt_u32Set_t));
    if (self != NULL)
    {
       adt_u32Set_create(self);
@@ -73,7 +73,7 @@ adt_u32Set_t*  adt_u32Set_new(void)
    return self;
 }
 
-void  adt_u32Set_delete(adt_u32Set_t *self)
+void adt_u32Set_delete(adt_u32Set_t *self)
 {
    if (self != NULL)
    {
@@ -82,7 +82,7 @@ void  adt_u32Set_delete(adt_u32Set_t *self)
    }
 }
 
-void  adt_u32Set_vdelete(void *arg)
+void adt_u32Set_vdelete(void *arg)
 {
    adt_u32Set_delete((adt_u32Set_t*) arg);
 }
@@ -95,7 +95,7 @@ void adt_u32Set_clear(adt_u32Set_t *self)
    }
 }
 
-int32_t adt_u32Set_length(adt_u32Set_t *self)
+int32_t adt_u32Set_length(const adt_u32Set_t *self)
 {
    if (self != NULL)
    {
@@ -107,7 +107,7 @@ int32_t adt_u32Set_length(adt_u32Set_t *self)
 /**
  * inserts val into the internal array. The array is automatically kept sorted.
  */
-adt_error_t adt_u32Set_insert(adt_u32Set_t *self, uint32_t val)
+adt_error_t adt_u32Set_insert(adt_u32Set_t *self, const uint32_t val)
 {
    if (self == NULL)
    {
@@ -132,19 +132,19 @@ adt_error_t adt_u32Set_insert(adt_u32Set_t *self, uint32_t val)
       {
          new_capacity = INT32_MAX;
       }
-      uint32_t *pAlloc = (uint32_t*) realloc(self->pAlloc, sizeof(uint32_t) * (size_t)new_capacity);
-      if (pAlloc == NULL)
+      uint32_t * const new_alloc = (uint32_t*) realloc(self->pAlloc, sizeof(uint32_t) * (size_t) new_capacity);
+      if (new_alloc == NULL)
       {
          return ADT_MEM_ERROR;
       }
-      self->pAlloc = pAlloc;
+      self->pAlloc = new_alloc;
       self->s32AllocLen = new_capacity;
    }
 
-   int32_t num_to_move = self->s32CurLen - insert_pos;
+   const int32_t num_to_move = self->s32CurLen - insert_pos;
    if (num_to_move > 0)
    {
-      memmove(&self->pAlloc[insert_pos + 1], &self->pAlloc[insert_pos], sizeof(uint32_t) * (size_t)num_to_move);
+      memmove(&self->pAlloc[insert_pos + 1], &self->pAlloc[insert_pos], sizeof(uint32_t) * (size_t) num_to_move);
    }
 
    self->pAlloc[insert_pos] = val;
@@ -152,17 +152,17 @@ adt_error_t adt_u32Set_insert(adt_u32Set_t *self, uint32_t val)
    return ADT_NO_ERROR;
 }
 
-bool adt_u32Set_remove(adt_u32Set_t *self, uint32_t val)
+bool adt_u32Set_remove(adt_u32Set_t *self, const uint32_t val)
 {
    if ((self != NULL) && (self->s32CurLen > 0))
    {
       int32_t remove_pos = 0;
       if (adt_u32Set_find_index(self, val, &remove_pos))
       {
-         int32_t num_to_move = self->s32CurLen - 1 - remove_pos;
+         const int32_t num_to_move = self->s32CurLen - 1 - remove_pos;
          if (num_to_move > 0)
          {
-            memmove(&self->pAlloc[remove_pos], &self->pAlloc[remove_pos + 1], sizeof(uint32_t) * (size_t)num_to_move);
+            memmove(&self->pAlloc[remove_pos], &self->pAlloc[remove_pos + 1], sizeof(uint32_t) * (size_t) num_to_move);
          }
          self->s32CurLen--;
          return true;
@@ -171,7 +171,7 @@ bool adt_u32Set_remove(adt_u32Set_t *self, uint32_t val)
    return false;
 }
 
-bool adt_u32Set_contains(adt_u32Set_t *self, uint32_t val)
+bool adt_u32Set_contains(const adt_u32Set_t *self, const uint32_t val)
 {
    if ((self != NULL) && (self->s32CurLen > 0))
    {
@@ -189,27 +189,27 @@ bool adt_u32Set_is_empty(const adt_u32Set_t *self)
    return false;
 }
 
-uint32_t adt_u32Set_value(const adt_u32Set_t *self, int32_t index)
+uint32_t adt_u32Set_value(const adt_u32Set_t *self, const int32_t index)
 {
    if ((self != NULL) && (index >= 0) && (index < self->s32CurLen))
    {
       return self->pAlloc[index];
    }
-   return 0;
+   return 0u;
 }
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
-static bool adt_u32Set_find_index(const adt_u32Set_t *self, uint32_t val, int32_t *out_index)
+static bool adt_u32Set_find_index(const adt_u32Set_t *self, const uint32_t val, int32_t *out_index)
 {
    int32_t left = 0;
    int32_t right = self->s32CurLen - 1;
 
    while (left <= right)
    {
-      int32_t mid = left + (right - left) / 2;
-      uint32_t mid_val = self->pAlloc[mid];
+      const int32_t mid = left + (right - left) / 2;
+      const uint32_t mid_val = self->pAlloc[mid];
 
       if (mid_val == val)
       {

@@ -86,7 +86,7 @@ void adt_u32Set_vdelete(void *arg);
  * @param self Pointer to the set.
  * @return Number of elements, or -1 if self is NULL.
  */
-int32_t adt_u32Set_length(adt_u32Set_t *self);
+int32_t adt_u32Set_length(const adt_u32Set_t *self);
 
 /**
  * Removes all elements from the set.
@@ -105,7 +105,7 @@ void adt_u32Set_clear(adt_u32Set_t *self);
  * @param val Value to insert.
  * @return Error code (ADT_NO_ERROR on success or duplicate, ADT_MEM_ERROR on allocation failure, ADT_OVERFLOW_ERROR if full, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
  */
-adt_error_t adt_u32Set_insert(adt_u32Set_t *self, uint32_t val);
+adt_error_t adt_u32Set_insert(adt_u32Set_t *self, const uint32_t val);
 
 /**
  * Removes a 32-bit unsigned integer from the set.
@@ -114,7 +114,7 @@ adt_error_t adt_u32Set_insert(adt_u32Set_t *self, uint32_t val);
  * @param val Value to remove.
  * @return true if the value was found and removed, false otherwise.
  */
-bool adt_u32Set_remove(adt_u32Set_t *self, uint32_t val);
+bool adt_u32Set_remove(adt_u32Set_t *self, const uint32_t val);
 
 /**
  * Tests whether a 32-bit unsigned integer is present in the set.
@@ -123,7 +123,7 @@ bool adt_u32Set_remove(adt_u32Set_t *self, uint32_t val);
  * @param val Value to search for.
  * @return true if the value is found, false otherwise.
  */
-bool adt_u32Set_contains(adt_u32Set_t *self, uint32_t val);
+bool adt_u32Set_contains(const adt_u32Set_t *self, const uint32_t val);
 
 /**
  * Checks whether the set contains zero elements.
@@ -140,7 +140,7 @@ bool adt_u32Set_is_empty(const adt_u32Set_t *self);
  * @param index 0-based index.
  * @return Value at index, or 0 if index is out of range.
  */
-uint32_t adt_u32Set_value(const adt_u32Set_t *self, int32_t index);
+uint32_t adt_u32Set_value(const adt_u32Set_t *self, const int32_t index);
 
 #ifdef __cplusplus
 }

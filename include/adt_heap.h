@@ -49,11 +49,11 @@ typedef enum adt_heap_family_tag{
 /**
  * \brief Allocates and initializes a new heap element on the heap.
  *
- * \param pItem User data pointer (weak reference).
- * \param u32Value Priority or sort key value.
+ * \param item User data pointer (weak reference).
+ * \param value Priority or sort key value.
  * \return Pointer to newly allocated heap element, or NULL on failure.
  */
-adt_heap_elem_t* adt_heap_elem_new(void *pItem, uint32_t u32Value);
+adt_heap_elem_t *adt_heap_elem_new(void *item, const uint32_t value);
 
 /**
  * \brief Destroys and frees a heap element.
@@ -75,10 +75,10 @@ void adt_heap_elem_vdelete(void *arg);
  * \brief Initializes a heap element in place (stack allocation).
  *
  * \param self Pointer to an existing adt_heap_elem_t instance.
- * \param pItem User data pointer.
- * \param u32Value Priority or sort key value.
+ * \param item User data pointer.
+ * \param value Priority or sort key value.
  */
-void adt_heap_elem_create(adt_heap_elem_t *self, void *pItem, uint32_t u32Value);
+void adt_heap_elem_create(adt_heap_elem_t *self, void *item, const uint32_t value);
 
 /**
  * \brief Destroys a heap element. Does not free self.

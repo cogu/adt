@@ -41,10 +41,10 @@ typedef struct adt_stack_tag{
 /**
  * \brief Allocates and initializes a new stack on the heap.
  *
- * \param pDestructor Optional destructor callback function for element cleanup, or NULL.
+ * \param destructor Optional destructor callback function for element cleanup, or NULL.
  * \return Pointer to newly allocated stack, or NULL on failure.
  */
-adt_stack_t* adt_stack_new(void (*pDestructor)(void*));
+adt_stack_t *adt_stack_new(void (*destructor)(void*));
 
 /**
  * \brief Destroys all elements using the configured destructor, frees internal buffer, and frees self.
@@ -66,9 +66,9 @@ void    adt_stack_vdelete(void *arg);
  * \brief Initializes a stack instance in place (stack or embedded allocation).
  *
  * \param self Pointer to an existing adt_stack_t instance.
- * \param pDestructor Optional destructor callback function for element cleanup, or NULL.
+ * \param destructor Optional destructor callback function for element cleanup, or NULL.
  */
-void  adt_stack_create(adt_stack_t *self, void (*pDestructor)(void*));
+void  adt_stack_create(adt_stack_t *self, void (*destructor)(void*));
 
 /**
  * \brief Destroys all elements using the configured destructor and frees the internal buffer. Does not free self.
@@ -91,10 +91,10 @@ void  adt_stack_clear(adt_stack_t *self);
  * \brief Pushes an element pointer onto the top of the stack.
  *
  * \param self Pointer to the stack.
- * \param pVal Element pointer to push.
+ * \param val Element pointer to push.
  * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
  */
-adt_error_t adt_stack_push(adt_stack_t *self, void *pVal);
+adt_error_t adt_stack_push(adt_stack_t *self, void *val);
 
 /**
  * \brief Inspects the element at the top of the stack without removing it.
@@ -102,7 +102,7 @@ adt_error_t adt_stack_push(adt_stack_t *self, void *pVal);
  * \param self Pointer to the stack.
  * \return Pointer to the top element, or NULL if the stack is empty or self is NULL.
  */
-void* adt_stack_top(const adt_stack_t *self);
+void *adt_stack_top(const adt_stack_t *self);
 
 /**
  * \brief Removes and returns the element at the top of the stack without calling its destructor.
@@ -110,27 +110,27 @@ void* adt_stack_top(const adt_stack_t *self);
  * \param self Pointer to the stack.
  * \return Pointer to the popped element, or NULL if the stack is empty or self is NULL.
  */
-void* adt_stack_pop(adt_stack_t *self);
+void *adt_stack_pop(adt_stack_t *self);
 
 //Utility functions
 
 /**
- * \brief Ensures that the stack has at least u32Len capacity allocated.
+ * \brief Ensures that the stack has at least length capacity allocated.
  *
  * \param self Pointer to the stack.
- * \param u32Len Desired minimum capacity.
+ * \param length Desired minimum capacity.
  * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
  */
-adt_error_t adt_stack_reserve(adt_stack_t *self, uint32_t u32Len);
+adt_error_t adt_stack_reserve(adt_stack_t *self, const uint32_t length);
 
 /**
- * \brief Resizes the stack allocation to exactly u32Len elements, destroying truncated elements if shrinking.
+ * \brief Resizes the stack allocation to exactly length elements, destroying truncated elements if shrinking.
  *
  * \param self Pointer to the stack.
- * \param u32Len New allocated capacity.
+ * \param length New allocated capacity.
  * \return Error code (ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, ADT_INVALID_ARGUMENT_ERROR if self is NULL).
  */
-adt_error_t adt_stack_resize(adt_stack_t *self, uint32_t u32Len);
+adt_error_t adt_stack_resize(adt_stack_t *self, const uint32_t length);
 
 /**
  * \brief Returns the number of elements currently stored in the stack.
