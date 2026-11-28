@@ -15,6 +15,7 @@
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
 #include <stdint.h>
+#include <stdbool.h>
 #include "adt_error.h"
 
 #ifdef __cplusplus
@@ -43,7 +44,7 @@ typedef struct u16Map_tag {
    uint32_t max_num_elem;          /**< Maximum number of elements array can hold */
    uint32_t num_elem;              /**< Current number of elements stored */
    void (*pDestructor)(void*);     /**< Optional virtual destructor callback for values */
-   uint8_t destructor_enable;      /**< Non-zero if destructor invocation is enabled */
+   bool destructor_enable;         /**< True if destructor invocation is enabled */
 } adt_u16Map_t;
 
 //////////////////////////////////////////////////////////////////////////////
@@ -84,15 +85,40 @@ adt_u16Map_t *adt_u16Map_new(uint32_t max_num_elem, void (*pDestructor)(void*));
  * @param self Pointer to map previously created with adt_u16Map_new.
  */
 void adt_u16Map_delete(adt_u16Map_t *self);
+
+/**
+ * Type-erased destructor wrapper for adt_u16Map_delete.
+ *
+ * Suitable for use as a generic destructor callback void (*)(void*) in other ADT containers.
+ *
+ * @param arg Pointer to map previously created with adt_u16Map_new (cast to void*).
+ */
+void adt_u16Map_vdelete(void *arg);
 #endif
 
 /**
  * Enables or disables automatic destructor invocation when removing elements or destroying the map.
  *
  * @param self Pointer to the map.
- * @param enable Non-zero (1) to enable, 0 to disable.
+ * @param enable True to enable element destructor calls, false to suspend them.
  */
-void adt_u16Map_destructor_enable(adt_u16Map_t *self, uint8_t enable);
+void adt_u16Map_destructor_enable(adt_u16Map_t *self, const bool enable);
+
+/**
+ * Checks if the map has a destructor callback configured.
+ *
+ * @param self Pointer to the map.
+ * @return True if a destructor callback is set, false if NULL or self is NULL.
+ */
+bool adt_u16Map_has_destructor(const adt_u16Map_t *self);
+
+/**
+ * Checks if automatic invocation of the element destructor is currently active.
+ *
+ * @param self Pointer to the map.
+ * @return True if a destructor callback is set and enabled, false otherwise or if self is NULL.
+ */
+bool adt_u16Map_destructor_is_enabled(const adt_u16Map_t *self);
 
 /**
  * Removes all elements from the map, invoking destructor on each element value if enabled.

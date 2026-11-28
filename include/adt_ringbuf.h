@@ -267,6 +267,15 @@ adt_rbfh_t *adt_rbfh_new_with_params(uint8_t u8ElemSize, uint16_t u16MinNumElems
 void adt_rbfh_delete(adt_rbfh_t* self);
 
 /**
+ * Type-erased destructor wrapper for adt_rbfh_delete.
+ *
+ * Suitable for use as a generic destructor callback void (*)(void*) in other ADT containers.
+ *
+ * @param arg Pointer to ring buffer previously created with adt_rbfh_new or adt_rbfh_new_with_params (cast to void*).
+ */
+void adt_rbfh_vdelete(void *arg);
+
+/**
  * Inserts an element into the heap-managed ring buffer, growing internal storage if needed.
  *
  * Copies u8ElemSize bytes from u8Data. If capacity is reached, automatically resizes the internal

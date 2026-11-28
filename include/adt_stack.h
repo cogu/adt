@@ -53,6 +53,15 @@ adt_stack_t* adt_stack_new(void (*pDestructor)(void*));
 void    adt_stack_delete(adt_stack_t *self);
 
 /**
+ * \brief Type-erased destructor wrapper for adt_stack_delete.
+ *
+ * Suitable for use as a generic destructor callback void (*)(void*) in other ADT containers.
+ *
+ * \param arg Pointer to the stack (cast to void*).
+ */
+void    adt_stack_vdelete(void *arg);
+
+/**
  * \brief Initializes a stack instance in place (stack or embedded allocation).
  *
  * \param self Pointer to an existing adt_stack_t instance.

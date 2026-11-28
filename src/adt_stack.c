@@ -54,6 +54,10 @@ void adt_stack_delete(adt_stack_t *self){
    }
 }
 
+void adt_stack_vdelete(void *arg){
+   adt_stack_delete((adt_stack_t*) arg);
+}
+
 void adt_stack_create(adt_stack_t *self, void (*pDestructor)(void*)){
    self->ppAlloc = NULL;
    self->u32AllocLen = 0;

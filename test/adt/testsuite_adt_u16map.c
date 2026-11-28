@@ -324,6 +324,24 @@ void test_adt_u16Map_largeCapacity(CuTest* tc){
 
    adt_u16Map_delete(map);
 }
+
+void test_adt_u16Map_vdelete(CuTest* tc){
+   adt_u16Map_t *outer = adt_u16Map_new(4, adt_u16Map_vdelete);
+   adt_u16Map_t *inner1 = adt_u16Map_new(4, vfree);
+   adt_u16Map_t *inner2 = adt_u16Map_new(4, vfree);
+   CuAssertPtrNotNull(tc, outer);
+   CuAssertPtrNotNull(tc, inner1);
+   CuAssertPtrNotNull(tc, inner2);
+
+   adt_u16Map_insert(inner1, 1, STRDUP("alpha"));
+   adt_u16Map_insert(inner2, 2, STRDUP("beta"));
+   adt_u16Map_insert(outer, 10, inner1);
+   adt_u16Map_insert(outer, 20, inner2);
+   CuAssertUIntEquals(tc, 2, adt_u16Map_size(outer));
+
+   adt_u16Map_vdelete(NULL);
+   adt_u16Map_delete(outer);
+}
 #endif
 
 void test_adt_u16Map_remove_val(CuTest* tc){
@@ -436,6 +454,44 @@ void test_adt_u16Map_errors(CuTest* tc){
    adt_u16Map_destroy(&map);
 }
 
+void test_adt_u16Map_destructor_control(CuTest* tc){
+   adt_u16MapElem_t elems_no_dtor[4];
+   adt_u16Map_t map_no_dtor;
+   adt_u16MapElem_t elems_with_dtor[4];
+   adt_u16Map_t map_with_dtor;
+   char static_str[] = "static";
+
+   // NULL checks
+   CuAssertTrue(tc, !adt_u16Map_has_destructor(NULL));
+   CuAssertTrue(tc, !adt_u16Map_destructor_is_enabled(NULL));
+   adt_u16Map_destructor_enable(NULL, false);
+
+   // Map without destructor
+   adt_u16Map_create(&map_no_dtor, elems_no_dtor, 4, NULL);
+   CuAssertTrue(tc, !adt_u16Map_has_destructor(&map_no_dtor));
+   CuAssertTrue(tc, !adt_u16Map_destructor_is_enabled(&map_no_dtor));
+   adt_u16Map_destructor_enable(&map_no_dtor, true);
+   CuAssertTrue(tc, !adt_u16Map_destructor_is_enabled(&map_no_dtor));
+   adt_u16Map_destroy(&map_no_dtor);
+
+   // Map with destructor
+   adt_u16Map_create(&map_with_dtor, elems_with_dtor, 4, vfree);
+   CuAssertTrue(tc, adt_u16Map_has_destructor(&map_with_dtor));
+   CuAssertTrue(tc, adt_u16Map_destructor_is_enabled(&map_with_dtor));
+
+   adt_u16Map_destructor_enable(&map_with_dtor, false);
+   CuAssertTrue(tc, adt_u16Map_has_destructor(&map_with_dtor));
+   CuAssertTrue(tc, !adt_u16Map_destructor_is_enabled(&map_with_dtor));
+   adt_u16Map_insert(&map_with_dtor, 1, static_str);
+   adt_u16Map_clear(&map_with_dtor);
+   CuAssertUIntEquals(tc, 0, adt_u16Map_size(&map_with_dtor));
+
+   adt_u16Map_destructor_enable(&map_with_dtor, true);
+   CuAssertTrue(tc, adt_u16Map_destructor_is_enabled(&map_with_dtor));
+   adt_u16Map_insert(&map_with_dtor, 2, STRDUP("heap"));
+   adt_u16Map_destroy(&map_with_dtor);
+}
+
 CuSuite* testsuite_adt_u16Map(void)
 {
    CuSuite* suite = CuSuiteNew();
@@ -451,8 +507,10 @@ CuSuite* testsuite_adt_u16Map(void)
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
    SUITE_ADD_TEST(suite, test_adt_u16Map_new_delete);
    SUITE_ADD_TEST(suite, test_adt_u16Map_largeCapacity);
+   SUITE_ADD_TEST(suite, test_adt_u16Map_vdelete);
 #endif
    SUITE_ADD_TEST(suite, test_adt_u16Map_errors);
+   SUITE_ADD_TEST(suite, test_adt_u16Map_destructor_control);
 
    return suite;
 }

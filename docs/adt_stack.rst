@@ -49,6 +49,8 @@ When allocating both the structure and its element buffer on the heap, use :c:fu
 
 .. doxygenfunction:: adt_stack_delete
 
+.. doxygenfunction:: adt_stack_vdelete
+
 Stack Operations
 ----------------
 

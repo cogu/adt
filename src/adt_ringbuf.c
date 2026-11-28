@@ -344,6 +344,14 @@ void adt_rbfh_delete(adt_rbfh_t* self)
    }
 }
 
+/**
+ * Type-erased destructor wrapper for adt_rbfh_delete
+ */
+void adt_rbfh_vdelete(void *arg)
+{
+   adt_rbfh_delete((adt_rbfh_t*) arg);
+}
+
 
 /**
  * Inserts one element into the rinbguffer

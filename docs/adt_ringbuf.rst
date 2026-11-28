@@ -222,6 +222,8 @@ Heap-Managed Ringbuffer (adt_rbfh) API
 
 .. doxygenfunction:: adt_rbfh_delete
 
+.. doxygenfunction:: adt_rbfh_vdelete
+
 .. doxygenfunction:: adt_rbfh_insert
 
 .. doxygenfunction:: adt_rbfh_remove

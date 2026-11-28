@@ -49,7 +49,14 @@ When allocating both the list structure and its nodes on the heap, use :c:func:`
 
 .. doxygenfunction:: adt_list_vdelete
 
+Destructor Control
+~~~~~~~~~~~~~~~~~~
+
 .. doxygenfunction:: adt_list_destructor_enable
+
+.. doxygenfunction:: adt_list_has_destructor
+
+.. doxygenfunction:: adt_list_destructor_is_enabled
 
 Insertions
 ----------

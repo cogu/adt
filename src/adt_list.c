@@ -113,6 +113,20 @@ void adt_list_destructor_enable(adt_list_t *self, bool enable){
    }
 }
 
+bool adt_list_has_destructor(const adt_list_t *self){
+   if(self != NULL){
+      return (self->pDestructor != NULL);
+   }
+   return false;
+}
+
+bool adt_list_destructor_is_enabled(const adt_list_t *self){
+   if(self != NULL){
+      return ((self->pDestructor != NULL) && (self->destructorEnable != false));
+   }
+   return false;
+}
+
 
 /**
  * inserts at end of the list

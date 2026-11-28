@@ -228,8 +228,24 @@ static void test_adt_list_iterators_and_accessors(CuTest* tc)
 
 static void test_adt_list_destructor_enable(CuTest* tc)
 {
+   CuAssertTrue(tc, !adt_list_has_destructor(NULL));
+   CuAssertTrue(tc, !adt_list_destructor_is_enabled(NULL));
+
+   adt_list_t *list_no_dtor = adt_list_new(NULL);
+   CuAssertPtrNotNull(tc, list_no_dtor);
+   CuAssertTrue(tc, !adt_list_has_destructor(list_no_dtor));
+   CuAssertTrue(tc, !adt_list_destructor_is_enabled(list_no_dtor));
+   adt_list_destructor_enable(list_no_dtor, true);
+   CuAssertTrue(tc, !adt_list_destructor_is_enabled(list_no_dtor));
+   adt_list_delete(list_no_dtor);
+
    adt_list_t *list = adt_list_new(vfree);
+   CuAssertTrue(tc, adt_list_has_destructor(list));
+   CuAssertTrue(tc, adt_list_destructor_is_enabled(list));
+
    adt_list_destructor_enable(list, false);
+   CuAssertTrue(tc, adt_list_has_destructor(list));
+   CuAssertTrue(tc, !adt_list_destructor_is_enabled(list));
 
    char static_str[] = "static";
    adt_list_insert(list, static_str);
@@ -238,6 +254,10 @@ static void test_adt_list_destructor_enable(CuTest* tc)
    // Clearing/deleting with destructor disabled should not call vfree on static_str
    adt_list_clear(list);
    CuAssertIntEquals(tc, 0, adt_list_length(list));
+
+   adt_list_destructor_enable(list, true);
+   CuAssertTrue(tc, adt_list_destructor_is_enabled(list));
+   adt_list_insert(list, STRDUP("heap"));
 
    adt_list_delete(list);
 }

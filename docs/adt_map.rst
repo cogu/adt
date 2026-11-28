@@ -32,7 +32,7 @@ For small embedded systems or environments without a heap, configure with ``ADT_
 
 When ``ADT_NO_HEAP_MEM`` is active:
 
-* The heap functions :c:func:`adt_u16Map_new` and :c:func:`adt_u16Map_delete` are excluded from compilation.
+* The heap functions :c:func:`adt_u16Map_new`, :c:func:`adt_u16Map_delete`, and :c:func:`adt_u16Map_vdelete` are excluded from compilation.
 * All zero-heap functions (:c:func:`adt_u16Map_create`, :c:func:`adt_u16Map_destroy`, :c:func:`adt_u16Map_insert`, :c:func:`adt_u16Map_find`, etc.) remain available with zero dynamic memory allocation.
 
 Code Examples
@@ -118,7 +118,13 @@ Lifecycle & Memory Management
 
 .. doxygenfunction:: adt_u16Map_delete
 
+.. doxygenfunction:: adt_u16Map_vdelete
+
 .. doxygenfunction:: adt_u16Map_destructor_enable
+
+.. doxygenfunction:: adt_u16Map_has_destructor
+
+.. doxygenfunction:: adt_u16Map_destructor_is_enabled
 
 Operations & Query
 ------------------

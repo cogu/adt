@@ -15,6 +15,9 @@
 #include <limits.h>
 #include "test_common.h"
 #include "adt_ringbuf.h"
+#if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
+#include "adt_ary.h"
+#endif
 #ifdef MEM_LEAK_CHECK
 #include "CMemLeak.h"
 #endif
@@ -37,6 +40,7 @@ static void test_adt_rbfh_insert_then_remove(CuTest* tc);
 static void test_adt_rbfh_peek(CuTest* tc);
 static void test_adt_rbfh_limits(CuTest* tc);
 static void test_adt_rbfh_new_delete(CuTest* tc);
+static void test_adt_rbfh_vdelete(CuTest* tc);
 static void test_adt_rbfh_invalid_args(CuTest* tc);
 #endif
 
@@ -62,6 +66,7 @@ CuSuite* testsuite_adt_ringbuf(void)
    SUITE_ADD_TEST(suite, test_adt_rbfh_peek);
    SUITE_ADD_TEST(suite, test_adt_rbfh_limits);
    SUITE_ADD_TEST(suite, test_adt_rbfh_new_delete);
+   SUITE_ADD_TEST(suite, test_adt_rbfh_vdelete);
    SUITE_ADD_TEST(suite, test_adt_rbfh_invalid_args);
 #endif
 
@@ -413,6 +418,28 @@ static void test_adt_rbfh_new_delete(CuTest* tc)
    adt_rbfh_t *rbf_with_params = adt_rbfh_new_with_params(sizeof(uint16_t), 10, 100);
    CuAssertPtrNotNull(tc, rbf_with_params);
    adt_rbfh_delete(rbf_with_params);
+}
+
+static void test_adt_rbfh_vdelete(CuTest* tc)
+{
+   adt_ary_t *ary = adt_ary_new(adt_rbfh_vdelete);
+   adt_rbfh_t *rbf1 = adt_rbfh_new(sizeof(uint32_t));
+   adt_rbfh_t *rbf2 = adt_rbfh_new_with_params(sizeof(uint16_t), 4, 16);
+   CuAssertPtrNotNull(tc, ary);
+   CuAssertPtrNotNull(tc, rbf1);
+   CuAssertPtrNotNull(tc, rbf2);
+
+   uint32_t val1 = 123;
+   uint16_t val2 = 456;
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfh_insert(rbf1, (const uint8_t*)&val1));
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfh_insert(rbf2, (const uint8_t*)&val2));
+
+   adt_ary_push(ary, rbf1);
+   adt_ary_push(ary, rbf2);
+   CuAssertIntEquals(tc, 2, adt_ary_length(ary));
+
+   adt_rbfh_vdelete(NULL);
+   adt_ary_delete(ary);
 }
 
 static void test_adt_rbfh_invalid_args(CuTest* tc)

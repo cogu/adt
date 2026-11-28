@@ -45,7 +45,7 @@ void adt_u16Map_create(adt_u16Map_t *self, adt_u16MapElem_t *pArray, uint32_t ma
       self->max_num_elem = max_num_elem;
       self->num_elem = 0;
       self->pDestructor = pDestructor;
-      self->destructor_enable = 1;
+      self->destructor_enable = true;
    }
 }
 
@@ -74,12 +74,30 @@ void adt_u16Map_delete(adt_u16Map_t *self){
       free(self);
    }
 }
+
+void adt_u16Map_vdelete(void *arg){
+   adt_u16Map_delete((adt_u16Map_t*) arg);
+}
 #endif
 
-void adt_u16Map_destructor_enable(adt_u16Map_t *self,uint8_t enable){
+void adt_u16Map_destructor_enable(adt_u16Map_t *self, const bool enable){
    if(self != NULL){
-      self->destructor_enable = (enable!=0)? 1 : 0;
+      self->destructor_enable = enable;
    }
+}
+
+bool adt_u16Map_has_destructor(const adt_u16Map_t *self){
+   if(self != NULL){
+      return (self->pDestructor != NULL);
+   }
+   return false;
+}
+
+bool adt_u16Map_destructor_is_enabled(const adt_u16Map_t *self){
+   if(self != NULL){
+      return ((self->pDestructor != NULL) && (self->destructor_enable != false));
+   }
+   return false;
 }
 
 void adt_u16Map_clear(adt_u16Map_t *self){

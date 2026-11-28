@@ -4,15 +4,15 @@ This document tracks identified API gaps, inconsistencies, and proposed enhancem
 
 ---
 
-## 1. Missing Virtual Destructors (`_vdelete(void *arg)`)
+## 1. Missing Virtual Destructors (`_vdelete(void *arg)`) (Completed)
 
 Containers supporting dynamic heap allocation (`_new` / `_delete`) should provide a type-erased `void (*)(void*)` destructor wrapper so instances can be stored as element payloads inside other containers (`adt_ary_t`, `adt_list_t`, `adt_hash_t`, `adt_stack_t`) and cleaned up automatically.
 
-- [ ] **`adt_stack_vdelete(void *arg)`** in `include/adt_stack.h` & `src/adt_stack.c`:
+- [x] **`adt_stack_vdelete(void *arg)`** in `include/adt_stack.h` & `src/adt_stack.c`:
   - `adt_stack_new` and `adt_stack_delete` exist, but no type-erased virtual destructor wrapper is provided.
-- [ ] **`adt_u16Map_vdelete(void *arg)`** in `include/adt_map.h` & `src/adt_map.c`:
+- [x] **`adt_u16Map_vdelete(void *arg)`** in `include/adt_map.h` & `src/adt_map.c`:
   - Under heap mode (`#if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))`), `adt_u16Map_new` and `adt_u16Map_delete` exist, but lacks `_vdelete`.
-- [ ] **`adt_rbfh_vdelete(void *arg)`** in `include/adt_ringbuf.h` & `src/adt_ringbuf.c`:
+- [x] **`adt_rbfh_vdelete(void *arg)`** in `include/adt_ringbuf.h` & `src/adt_ringbuf.c`:
   - Dynamically allocated heap ring buffer has `adt_rbfh_new` and `adt_rbfh_delete`, but lacks `_vdelete`.
 
 ---
@@ -56,13 +56,13 @@ While `_is_empty(const T *self) -> bool` is present in `adt_ary`, `adt_list`, `a
 
 ## 4. Naming Inconsistencies & Aliases
 
-### A. `_size` vs `_length`
+### A. `_length` vs `_size`
 Most containers in `adt` use `_length()` to query element counts (`adt_ary_length`, `adt_list_length`, `adt_u32List_length`, `adt_u32Set_length`, `adt_bytearray_length`, `adt_bytes_length`, `adt_hash_length`, `adt_rbfu16_length`, `adt_rbfh_length`).
 
-Three containers use `_size()` instead:
-- [ ] Add `#define adt_stack_length adt_stack_size` in `include/adt_stack.h`
-- [ ] Add `#define adt_u16Map_length adt_u16Map_size` in `include/adt_map.h`
-- [ ] Add `#define adt_rbfs_length adt_rbfs_size` in `include/adt_ringbuf.h`
+Three containers currently use `_size()` instead. Rename the functions to `_length()` and retain `_size` macros for backward compatibility:
+- [ ] Rename `adt_stack_size` -> `adt_stack_length` and add `#define adt_stack_size adt_stack_length` in `include/adt_stack.h`
+- [ ] Rename `adt_u16Map_size` -> `adt_u16Map_length` and add `#define adt_u16Map_size adt_u16Map_length` in `include/adt_map.h`
+- [ ] Rename `adt_rbfs_size` -> `adt_rbfs_length` and add `#define adt_rbfs_size adt_rbfs_length` in `include/adt_ringbuf.h`
 
 ### B. Legacy CamelCase Functions
 Add snake_case function definitions and retain camelCase aliases for backward compatibility:
@@ -75,11 +75,11 @@ Add snake_case function definitions and retain camelCase aliases for backward co
 
 ---
 
-## 5. Type Consistency & Destructor Control
+## 5. Type Consistency & Destructor Control (Completed)
 
-- [ ] **`adt_u16Map_destructor_enable`** (`include/adt_map.h`):
+- [x] **`adt_u16Map_destructor_enable`** (`include/adt_map.h`):
   - Change signature from `(adt_u16Map_t *self, uint8_t enable)` to `(adt_u16Map_t *self, bool enable)` to match `adt_ary_destructor_enable` and `adt_list_destructor_enable` (include `<stdbool.h>`).
-- [ ] **Destructor status inspection**:
+- [x] **Destructor status inspection**:
   - `adt_ary` provides `adt_ary_has_destructor` and `adt_ary_destructor_is_enabled`. Consider adding matching query functions for `adt_list_t` and `adt_u16Map_t`.
 
 ---

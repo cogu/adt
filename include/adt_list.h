@@ -113,6 +113,22 @@ void  adt_list_vdelete(void *arg);
 void  adt_list_destructor_enable(adt_list_t *self, bool enable);
 
 /**
+ * \brief Checks if the list has a destructor callback configured.
+ *
+ * \param self Pointer to the list.
+ * \return True if a destructor callback is set, false if NULL or self is NULL.
+ */
+bool  adt_list_has_destructor(const adt_list_t *self);
+
+/**
+ * \brief Checks if automatic invocation of the element destructor is currently active.
+ *
+ * \param self Pointer to the list.
+ * \return True if a destructor callback is set and enabled, false otherwise or if self is NULL.
+ */
+bool  adt_list_destructor_is_enabled(const adt_list_t *self);
+
+/**
  * \brief Appends an element pointer to the end of the list.
  *
  * \param self Pointer to the list.
