@@ -61,7 +61,9 @@ If you are looking for higher level data types in C you can check out the [cogu/
 
 ## Building with CMake
 
-### Using CMake Presets (Clang 18 + Ninja)
+### Using CMake Presets (Clang + Ninja)
+
+The presets use `cmake/clang-toolchain.cmake` to auto-detect Clang (`clang-22`, `clang-21`, or `clang`) and the matching `clang-tidy` version. Pass `-DADT_CLANG_VERSION=21` (or `22`) to pin a specific major version.
 
 ```bash
 # Run unit tests
@@ -72,6 +74,9 @@ cmake --preset clang-asan && cmake --build --preset clang-asan && ctest --preset
 
 # Static Analysis
 cmake --preset clang-tidy && cmake --build --preset clang-tidy
+
+# Pin a specific Clang version (for example: Clang 21)
+cmake --preset clang-test -DADT_CLANG_VERSION=21
 ```
 
 ### Manual CMake Workflows (Linux and Windows)
@@ -141,6 +146,8 @@ CMake options can be set from command line or using a CMake GUI tool (such as cc
 | UNIT_TEST            | -DUNIT_TEST=ON                         | Activates UNIT_TEST preprocessor define          |
 | ADT_NO_HEAP_MEM      | -DADT_NO_HEAP_MEM=ON                   | Disable heap memory allocation (zero-heap mode)  |
 | ADT_SANITIZERS       | -DADT_SANITIZERS="address,undefined"   | Enables sanitizers for GCC or Clang              |
+| ADT_CLANG_VERSION    | -DADT_CLANG_VERSION=21                 | Pin Clang/clang-tidy major version (toolchain)   |
+| ADT_ENABLE_CLANG_TIDY| -DADT_ENABLE_CLANG_TIDY=ON             | Enable clang-tidy static analysis                |
 | ENABLE_MSVC_ANALYZE  | -DENABLE_MSVC_ANALYZE=ON               | Enables MSVC static code analysis (/analyze)     |
 
 #### Embedded & Zero-Heap Support (`ADT_NO_HEAP_MEM`)

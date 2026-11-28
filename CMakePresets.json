@@ -11,14 +11,14 @@
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${sourceDir}/cmake/clang-toolchain.cmake",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang-21",
         "CMAKE_EXPORT_COMPILE_COMMANDS": true
       }
     },
     {
       "name": "clang-debug",
-      "displayName": "Clang 18 Debug",
+      "displayName": "Clang Debug",
       "inherits": "clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
@@ -26,7 +26,7 @@
     },
     {
       "name": "clang-release",
-      "displayName": "Clang 18 Release",
+      "displayName": "Clang Release",
       "inherits": "clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
@@ -34,7 +34,7 @@
     },
     {
       "name": "clang-test",
-      "displayName": "Clang 18 Unit Tests",
+      "displayName": "Clang Unit Tests",
       "inherits": "clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -43,7 +43,7 @@
     },
     {
       "name": "clang-asan",
-      "displayName": "Clang 18 Address and Undefined Behavior Sanitizers",
+      "displayName": "Clang Address and Undefined Behavior Sanitizers",
       "inherits": "clang-test",
       "cacheVariables": {
         "ADT_SANITIZERS": "address,undefined"
@@ -51,11 +51,10 @@
     },
     {
       "name": "clang-tidy",
-      "displayName": "Clang 18 Static Analysis",
+      "displayName": "Clang Static Analysis",
       "inherits": "clang-test",
       "cacheVariables": {
-        "CMAKE_C_CLANG_TIDY": "clang-tidy-21",
-        "CMAKE_CXX_CLANG_TIDY": "clang-tidy-21"
+        "ADT_ENABLE_CLANG_TIDY": true
       }
     }
   ],
