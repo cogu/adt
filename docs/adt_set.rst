@@ -82,6 +82,8 @@ Set Operations & Queries
 
 .. doxygenfunction:: adt_u32Set_contains
 
+.. doxygenfunction:: adt_u32Set_value
+
 .. doxygenfunction:: adt_u32Set_length
 
 .. doxygenfunction:: adt_u32Set_is_empty

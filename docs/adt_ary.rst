@@ -118,6 +118,8 @@ Sizing & Capacity
 
 .. doxygenfunction:: adt_ary_resize
 
+.. doxygenfunction:: adt_ary_reserve
+
 .. doxygenfunction:: adt_ary_extend
 
 .. doxygenfunction:: adt_ary_fill

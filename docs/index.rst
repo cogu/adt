@@ -252,7 +252,7 @@ If you want a container to maintain weak references without taking ownership of 
 Temporary Destructor Suspension
 -------------------------------
 
-Certain containers (such as :c:type:`adt_ary_t`) allow temporarily suspending the destructor via ``adt_ary_destructor_enable(self, false)``. This is useful when moving elements from one container to another without triggering unintended deallocations.
+Certain containers (:c:type:`adt_ary_t`, :c:type:`adt_list_t`, and :c:type:`adt_u16Map_t`) allow temporarily suspending their destructor via ``*_destructor_enable(self, false)`` (and inspecting destructor state via ``*_has_destructor`` / ``*_destructor_is_enabled``). This is useful when moving elements from one container to another without triggering unintended deallocations.
 
 
 .. _error-handling:

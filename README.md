@@ -149,7 +149,7 @@ By default, all data structures (including `adt_ringbuf.c` and `adt_map.c`) are 
 
 For small embedded microcontrollers or safety-critical software where dynamic heap allocation (`malloc`/`free`) is prohibited:
 - Pass `-DADT_NO_HEAP_MEM=ON` in CMake (or define `ADT_NO_HEAP_MEM=1` when compiling individual source files).
-- This strips out all heap-dependent APIs (`adt_rbfh_*`, `adt_u16Map_new`, `adt_u16Map_delete`) while keeping all zero-heap containers and functions (`adt_rbfs_*`, `adt_rbfu16_*`, `adt_u16Map_create`, etc.) fully functional with zero dynamic allocation.
+- This strips out all heap-dependent APIs (`adt_rbfh_*`, `adt_u16Map_new`, `adt_u16Map_delete`, `adt_u16Map_vdelete`) while keeping all zero-heap containers and functions (`adt_rbfs_*`, `adt_rbfu16_*`, `adt_u16Map_create`, etc.) fully functional with zero dynamic allocation.
 
 #### ADT Benchmarks
 
