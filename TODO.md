@@ -111,9 +111,9 @@ Follow the pattern established in `adt_streambuffer` to explicitly qualify param
     - [x] `adt_error.h` / `adt_error.c`
     - [ ] `adt_hash.h` / `adt_hash.c`
     - [x] `adt_heap.h` / `adt_heap.c`
-    - [ ] `adt_list.h` / `adt_list.c`
-    - [ ] `adt_map.h` / `adt_map.c`
-    - [ ] `adt_ringbuf.h` / `adt_ringbuf.c`
+    - [x] `adt_list.h` / `adt_list.c`
+    - [x] `adt_map.h` / `adt_map.c`
+    - [x] `adt_ringbuf.h` / `adt_ringbuf.c`
     - [x] `adt_set.h` / `adt_set.c`
     - [x] `adt_stack.h` / `adt_stack.c`
     - [ ] `adt_str.h` / `adt_str.c`
@@ -140,9 +140,9 @@ Normalize parameter names across all headers and source files to modern, idiomat
   - [x] `adt_bytes.h` / `adt_bytes.c`
   - [ ] `adt_hash.h` / `adt_hash.c`
   - [x] `adt_heap.h` / `adt_heap.c`
-  - [ ] `adt_list.h` / `adt_list.c`
-  - [ ] `adt_map.h` / `adt_map.c`
-  - [ ] `adt_ringbuf.h` / `adt_ringbuf.c`
+  - [x] `adt_list.h` / `adt_list.c`
+  - [x] `adt_map.h` / `adt_map.c`
+  - [x] `adt_ringbuf.h` / `adt_ringbuf.c`
   - [x] `adt_set.h` / `adt_set.c`
   - [x] `adt_stack.h` / `adt_stack.c`
   - [ ] `adt_str.h` / `adt_str.c`

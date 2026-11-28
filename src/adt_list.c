@@ -26,12 +26,12 @@
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-static void  adt_list_elem_create(adt_list_elem_t *self, void* pItem, adt_list_elem_t *pNext, adt_list_elem_t *pPrev);
-static adt_list_elem_t*  adt_list_elem_new(void* pItem, adt_list_elem_t *pNext, adt_list_elem_t *pPrev);
+static void  adt_list_elem_create(adt_list_elem_t *self, void *item, adt_list_elem_t *next, adt_list_elem_t *prev);
+static adt_list_elem_t *adt_list_elem_new(void *item, adt_list_elem_t *next, adt_list_elem_t *prev);
 static void  adt_list_elem_delete(adt_list_elem_t *self);
 
-static void  adt_u32List_elem_create(adt_u32List_elem_t *self, uint32_t item, adt_u32List_elem_t *pNext, adt_u32List_elem_t *pPrev);
-static adt_u32List_elem_t*  adt_u32List_elem_new(uint32_t item, adt_u32List_elem_t *pNext, adt_u32List_elem_t *pPrev);
+static void  adt_u32List_elem_create(adt_u32List_elem_t *self, const uint32_t item, adt_u32List_elem_t *next, adt_u32List_elem_t *prev);
+static adt_u32List_elem_t *adt_u32List_elem_new(const uint32_t item, adt_u32List_elem_t *next, adt_u32List_elem_t *prev);
 static void  adt_u32List_elem_delete(adt_u32List_elem_t *self);
 
 
@@ -45,18 +45,18 @@ static void  adt_u32List_elem_delete(adt_u32List_elem_t *self);
 //////////////////////////////////////////////////////////////////////////////
 
 /******* adt_list API *************/
-void  adt_list_create(adt_list_t *self, void (*pDestructor)(void*))
+void adt_list_create(adt_list_t *self, void (*destructor)(void*))
 {
    if (self != NULL)
    {
-      self->pDestructor = pDestructor;
+      self->pDestructor = destructor;
       self->destructorEnable = true;
       self->pFirst = NULL;
       self->pLast = NULL;
    }
 }
 
-void  adt_list_destroy(adt_list_t *self)
+void adt_list_destroy(adt_list_t *self)
 {
    if (self != NULL)
    {
@@ -72,28 +72,28 @@ void  adt_list_destroy(adt_list_t *self)
       }
       while( iter != NULL )
       {
-         adt_list_elem_t *pNext = iter->pNext;
+         adt_list_elem_t * const next = iter->pNext;
          if (destructor != NULL)
          {
             destructor(iter->pItem);
          }
          adt_list_elem_delete(iter);
-         iter=pNext;
+         iter = next;
       }
    }
 }
 
-adt_list_t*  adt_list_new(void (*pDestructor)(void*))
+adt_list_t *adt_list_new(void (*destructor)(void*))
 {
-   adt_list_t *self = (adt_list_t*) malloc(sizeof(adt_list_t));
+   adt_list_t * const self = (adt_list_t*) malloc(sizeof(adt_list_t));
    if (self != NULL)
    {
-      adt_list_create(self,pDestructor);
+      adt_list_create(self, destructor);
    }
    return self;
 }
 
-void  adt_list_delete(adt_list_t *self)
+void adt_list_delete(adt_list_t *self)
 {
    if (self != NULL)
    {
@@ -102,12 +102,12 @@ void  adt_list_delete(adt_list_t *self)
    }
 }
 
-void  adt_list_vdelete(void *arg)
+void adt_list_vdelete(void *arg)
 {
    adt_list_delete((adt_list_t*) arg);
 }
 
-void adt_list_destructor_enable(adt_list_t *self, bool enable){
+void adt_list_destructor_enable(adt_list_t *self, const bool enable){
    if(self != NULL){
       self->destructorEnable = enable;
    }
@@ -131,13 +131,13 @@ bool adt_list_destructor_is_enabled(const adt_list_t *self){
 /**
  * inserts at end of the list
  */
-adt_error_t adt_list_insert(adt_list_t *self, void *pItem)
+adt_error_t adt_list_insert(adt_list_t *self, void *item)
 {
    if (self == NULL)
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_list_elem_t *elem = adt_list_elem_new(pItem, NULL, self->pLast);
+   adt_list_elem_t * const elem = adt_list_elem_new(item, NULL, self->pLast);
    if (elem == NULL)
    {
       return ADT_MEM_ERROR;
@@ -157,88 +157,88 @@ adt_error_t adt_list_insert(adt_list_t *self, void *pItem)
 }
 
 /**
- * insert pItem before pIter
+ * insert item before iter
  */
-adt_error_t adt_list_insert_before(adt_list_t *self, adt_list_elem_t *pIter, void *pItem)
+adt_error_t adt_list_insert_before(adt_list_t *self, adt_list_elem_t *iter, void *item)
 {
-   if ((self == NULL) || (pIter == NULL))
+   if ((self == NULL) || (iter == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_list_elem_t *pElem = adt_list_elem_new(pItem, pIter, pIter->pPrev);
-   if (pElem == NULL)
+   adt_list_elem_t * const elem = adt_list_elem_new(item, iter, iter->pPrev);
+   if (elem == NULL)
    {
       return ADT_MEM_ERROR;
    }
-   if (pIter->pPrev != NULL)
+   if (iter->pPrev != NULL)
    {
-      pIter->pPrev->pNext = pElem;
+      iter->pPrev->pNext = elem;
    }
-   pIter->pPrev = pElem;
+   iter->pPrev = elem;
    //adjust pFirst if we are inserting at beginning of list
-   if (self->pFirst == pIter)
+   if (self->pFirst == iter)
    {
-      self->pFirst = pElem;
+      self->pFirst = elem;
    }
    return ADT_NO_ERROR;
 }
 
 /**
- * insert pElem after pIter
+ * insert item after iter
  */
-adt_error_t adt_list_insert_after(adt_list_t *self, adt_list_elem_t *pIter, void *pItem)
+adt_error_t adt_list_insert_after(adt_list_t *self, adt_list_elem_t *iter, void *item)
 {
-   if ((self == NULL) || (pIter == NULL))
+   if ((self == NULL) || (iter == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_list_elem_t *pElem = adt_list_elem_new(pItem, pIter->pNext, pIter);
-   if (pElem == NULL)
+   adt_list_elem_t * const elem = adt_list_elem_new(item, iter->pNext, iter);
+   if (elem == NULL)
    {
       return ADT_MEM_ERROR;
    }
-   if (pIter->pNext != NULL)
+   if (iter->pNext != NULL)
    {
-      pIter->pNext->pPrev = pElem;
+      iter->pNext->pPrev = elem;
    }
-   pIter->pNext = pElem;
+   iter->pNext = elem;
    //adjust pLast in case we are inserting at end of list
-   if (pIter == self->pLast)
+   if (iter == self->pLast)
    {
-      self->pLast = pElem;
+      self->pLast = elem;
    }
    return ADT_NO_ERROR;
 }
 
 /**
- * Same as adt_list_insert with the exception that it prevents pItem from getting added twice to the list
+ * Same as adt_list_insert with the exception that it prevents item from getting added twice to the list
  */
-adt_error_t adt_list_insert_unique(adt_list_t *self, void *pItem)
+adt_error_t adt_list_insert_unique(adt_list_t *self, void *item)
 {
    if (self == NULL)
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_list_elem_t *pIter = self->pFirst; //create a local iterator
-   while (pIter != NULL)
+   const adt_list_elem_t *iter = self->pFirst; //create a local iterator
+   while (iter != NULL)
    {
-      if (pIter->pItem == pItem)
+      if (iter->pItem == item)
       {
-         return ADT_NO_ERROR; //pItem already in list
+         return ADT_NO_ERROR; //item already in list
       }
-      pIter = pIter->pNext;
+      iter = iter->pNext;
    }
-   return adt_list_insert(self, pItem);
+   return adt_list_insert(self, item);
 }
 
 /**
  * returns true if item is found, false otherwise
  */
-bool adt_list_remove(adt_list_t *self, void *pItem)
+bool adt_list_remove(adt_list_t *self, const void *item)
 {
    if (self != NULL)
    {
-      adt_list_elem_t *iter = adt_list_find(self, pItem);
+      adt_list_elem_t * const iter = adt_list_find(self, item);
       if (iter == NULL)
       {
          return false;
@@ -274,7 +274,7 @@ void *adt_list_first(const adt_list_t *self)
    return NULL;
 }
 
-void* adt_list_last(const adt_list_t *self)
+void *adt_list_last(const adt_list_t *self)
 {
    if ( (self != NULL) && (self->pLast != NULL) )
    {
@@ -283,7 +283,7 @@ void* adt_list_last(const adt_list_t *self)
    return NULL;
 }
 
-adt_list_elem_t *adt_list_iter_first(adt_list_t const* self)
+adt_list_elem_t *adt_list_iter_first(const adt_list_t *self)
 {
    if (self != NULL)
    {
@@ -292,7 +292,7 @@ adt_list_elem_t *adt_list_iter_first(adt_list_t const* self)
    return NULL;
 }
 
-adt_list_elem_t *adt_list_iter_last(adt_list_t const* self)
+adt_list_elem_t *adt_list_iter_last(const adt_list_t *self)
 {
    if (self != NULL)
    {
@@ -301,20 +301,20 @@ adt_list_elem_t *adt_list_iter_last(adt_list_t const* self)
    return NULL;
 }
 
-adt_list_elem_t *adt_list_iter_next(adt_list_elem_t *pElem)
+adt_list_elem_t *adt_list_iter_next(const adt_list_elem_t *elem)
 {
-   if (pElem != NULL)
+   if (elem != NULL)
    {
-      return pElem->pNext;
+      return elem->pNext;
    }
    return NULL;
 }
 
-adt_list_elem_t *adt_list_iter_prev(adt_list_elem_t *pElem)
+adt_list_elem_t *adt_list_iter_prev(const adt_list_elem_t *elem)
 {
-   if (pElem != NULL)
+   if (elem != NULL)
    {
-      return pElem->pPrev;
+      return elem->pPrev;
    }
    return NULL;
 }
@@ -322,7 +322,7 @@ adt_list_elem_t *adt_list_iter_prev(adt_list_elem_t *pElem)
 /**
  * Finds an item in the list and returns an iterator if found.
  */
-adt_list_elem_t *adt_list_find(const adt_list_t *self, void *pItem)
+adt_list_elem_t *adt_list_find(const adt_list_t *self, const void *item)
 {
    if (self != NULL)
    {
@@ -331,13 +331,13 @@ adt_list_elem_t *adt_list_find(const adt_list_t *self, void *pItem)
       {
          return NULL; //empty list
       }
-      while(iter != NULL )
+      while(iter != NULL)
       {
-         if (iter->pItem == pItem)
+         if (iter->pItem == item)
          {
             return iter;
          }
-         iter=iter->pNext;
+         iter = iter->pNext;
       }
    }
    return NULL;
@@ -346,48 +346,48 @@ adt_list_elem_t *adt_list_find(const adt_list_t *self, void *pItem)
 /**
  * Removes the item pointed to by the iterator. The iterator must be pointing to an element in this list.
  */
-void adt_list_erase(adt_list_t *self, adt_list_elem_t *pIter)
+void adt_list_erase(adt_list_t *self, adt_list_elem_t *elem)
 {
-   if ( (self != NULL) && (pIter != NULL) )
+   if ( (self != NULL) && (elem != NULL) )
    {
       //disconnect element from list
-      if (pIter->pPrev != NULL)
+      if (elem->pPrev != NULL)
       {
-         pIter->pPrev->pNext = pIter->pNext;
+         elem->pPrev->pNext = elem->pNext;
       }
-      if (pIter->pNext != NULL)
+      if (elem->pNext != NULL)
       {
-         pIter->pNext->pPrev = pIter->pPrev;
+         elem->pNext->pPrev = elem->pPrev;
       }
-      if (pIter == self->pFirst)
+      if (elem == self->pFirst)
       {
          //we are removing the first element, adjust pFirst
-         self->pFirst = pIter->pNext;
+         self->pFirst = elem->pNext;
          if (self->pFirst == NULL)
          {
             self->pLast = NULL; //if pFirst becomes 0, then pLast must also be set to 0
          }
       }
-      if (pIter == self->pLast)
+      if (elem == self->pLast)
       {
          //last element was removed adjust pLast
-         self->pLast = pIter->pPrev;
+         self->pLast = elem->pPrev;
       }
 #ifdef UNIT_TEST
       //sanity check, these conditions must be true at all times
       if (self->pFirst == NULL) { assert (self->pLast == NULL); }
       if (self->pLast == NULL) { assert (self->pFirst == NULL); }
 #endif
-      adt_list_elem_delete(pIter);
+      adt_list_elem_delete(elem);
    }
 }
 
 int32_t adt_list_length(const adt_list_t *self)
 {
-   int32_t result=0;
+   int32_t result = 0;
    if (self != NULL)
    {
-      adt_list_elem_t *iter = self->pFirst;
+      const adt_list_elem_t *iter = self->pFirst;
       while(iter != NULL)
       {
          ++result;
@@ -408,7 +408,7 @@ void adt_list_clear(adt_list_t *self)
 }
 
 /******* adt_u32List API *************/
-void  adt_u32List_create(adt_u32List_t *self)
+void adt_u32List_create(adt_u32List_t *self)
 {
    if (self != NULL)
    {
@@ -417,7 +417,7 @@ void  adt_u32List_create(adt_u32List_t *self)
    }
 }
 
-void  adt_u32List_destroy(adt_u32List_t *self)
+void adt_u32List_destroy(adt_u32List_t *self)
 {
    if (self != NULL)
    {
@@ -428,16 +428,16 @@ void  adt_u32List_destroy(adt_u32List_t *self)
       }
       while( iter != NULL )
       {
-         adt_u32List_elem_t *pNext = iter->pNext;
+         adt_u32List_elem_t * const next = iter->pNext;
          adt_u32List_elem_delete(iter);
-         iter=pNext;
+         iter = next;
       }
    }
 }
 
-adt_u32List_t* adt_u32List_new(void)
+adt_u32List_t *adt_u32List_new(void)
 {
-   adt_u32List_t *self = (adt_u32List_t*) malloc(sizeof(adt_u32List_t));
+   adt_u32List_t * const self = (adt_u32List_t*) malloc(sizeof(adt_u32List_t));
    if (self != NULL)
    {
       adt_u32List_create(self);
@@ -454,21 +454,21 @@ void adt_u32List_delete(adt_u32List_t *self)
    }
 }
 
-void  adt_u32List_vdelete(void *arg)
+void adt_u32List_vdelete(void *arg)
 {
    adt_u32List_delete((adt_u32List_t*) arg);
 }
 
 /**
- * inserts \param item at end of list
+ * inserts item at end of list
  */
-adt_error_t adt_u32List_insert(adt_u32List_t *self, uint32_t item)
+adt_error_t adt_u32List_insert(adt_u32List_t *self, const uint32_t item)
 {
    if (self == NULL)
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_u32List_elem_t *elem = adt_u32List_elem_new(item, NULL, self->pLast);
+   adt_u32List_elem_t * const elem = adt_u32List_elem_new(item, NULL, self->pLast);
    if (elem == NULL)
    {
       return ADT_MEM_ERROR;
@@ -486,50 +486,50 @@ adt_error_t adt_u32List_insert(adt_u32List_t *self, uint32_t item)
    return ADT_NO_ERROR;
 }
 
-adt_error_t adt_u32List_insert_before(adt_u32List_t *self, adt_u32List_elem_t *pIter, uint32_t item)
+adt_error_t adt_u32List_insert_before(adt_u32List_t *self, adt_u32List_elem_t *iter, const uint32_t item)
 {
-   if ((self == NULL) || (pIter == NULL))
+   if ((self == NULL) || (iter == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_u32List_elem_t *pElem = adt_u32List_elem_new(item, pIter, pIter->pPrev);
-   if (pElem == NULL)
+   adt_u32List_elem_t * const elem = adt_u32List_elem_new(item, iter, iter->pPrev);
+   if (elem == NULL)
    {
       return ADT_MEM_ERROR;
    }
-   if (pIter->pPrev != NULL)
+   if (iter->pPrev != NULL)
    {
-      pIter->pPrev->pNext = pElem;
+      iter->pPrev->pNext = elem;
    }
-   pIter->pPrev = pElem;
+   iter->pPrev = elem;
    //adjust pFirst if we are inserting at beginning of list
-   if (self->pFirst == pIter)
+   if (self->pFirst == iter)
    {
-      self->pFirst = pElem;
+      self->pFirst = elem;
    }
    return ADT_NO_ERROR;
 }
 
-adt_error_t adt_u32List_insert_after(adt_u32List_t *self, adt_u32List_elem_t *pIter, uint32_t item)
+adt_error_t adt_u32List_insert_after(adt_u32List_t *self, adt_u32List_elem_t *iter, const uint32_t item)
 {
-   if ((self == NULL) || (pIter == NULL))
+   if ((self == NULL) || (iter == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   adt_u32List_elem_t *pElem = adt_u32List_elem_new(item, pIter->pNext, pIter);
-   if (pElem == NULL)
+   adt_u32List_elem_t * const elem = adt_u32List_elem_new(item, iter->pNext, iter);
+   if (elem == NULL)
    {
       return ADT_MEM_ERROR;
    }
-   if (pIter->pNext != NULL)
+   if (iter->pNext != NULL)
    {
-      pIter->pNext->pPrev = pElem;
+      iter->pNext->pPrev = elem;
    }
-   pIter->pNext = pElem;
+   iter->pNext = elem;
    //adjust pLast in case we are inserting at end of list
-   if (pIter == self->pLast)
+   if (iter == self->pLast)
    {
-      self->pLast = pElem;
+      self->pLast = elem;
    }
    return ADT_NO_ERROR;
 }
@@ -538,7 +538,7 @@ bool adt_u32List_remove(adt_u32List_t *self, const uint32_t item)
 {
    if (self != NULL)
    {
-      adt_u32List_elem_t *iter = adt_u32List_find(self, item);
+      adt_u32List_elem_t * const iter = adt_u32List_find(self, item);
       if (iter != NULL)
       {
          adt_u32List_erase(self, iter);
@@ -551,39 +551,39 @@ bool adt_u32List_remove(adt_u32List_t *self, const uint32_t item)
 /**
  * Removes the item pointed to by the iterator. The iterator must be pointing to an element in this list (obviously).
  */
-void adt_u32List_erase(adt_u32List_t *self, adt_u32List_elem_t *pIter)
+void adt_u32List_erase(adt_u32List_t *self, adt_u32List_elem_t *iter)
 {
-   if ( (self != NULL) && (pIter != NULL) )
+   if ( (self != NULL) && (iter != NULL) )
    {
       //disconnect element from list
-      if (pIter->pPrev != NULL)
+      if (iter->pPrev != NULL)
       {
-         pIter->pPrev->pNext = pIter->pNext;
+         iter->pPrev->pNext = iter->pNext;
       }
-      if (pIter->pNext != NULL)
+      if (iter->pNext != NULL)
       {
-         pIter->pNext->pPrev = pIter->pPrev;
+         iter->pNext->pPrev = iter->pPrev;
       }
-      if (pIter == self->pFirst)
+      if (iter == self->pFirst)
       {
          //we are removing the first element, adjust pFirst
-         self->pFirst = pIter->pNext;
+         self->pFirst = iter->pNext;
          if (self->pFirst == NULL)
          {
             self->pLast = NULL; //if pFirst becomes 0, then pLast must also be set to 0
          }
       }
-      if (pIter == self->pLast)
+      if (iter == self->pLast)
       {
          //last element was removed adjust pLast
-         self->pLast = pIter->pPrev;
+         self->pLast = iter->pPrev;
       }
 #ifdef UNIT_TEST
       //sanity check, these conditions must be true at all times
       if (self->pFirst == NULL) { assert (self->pLast == NULL); }
       if (self->pLast == NULL) { assert (self->pFirst == NULL); }
 #endif
-      adt_u32List_elem_delete(pIter);
+      adt_u32List_elem_delete(iter);
    }
 }
 
@@ -636,20 +636,20 @@ adt_u32List_elem_t *adt_u32List_iter_last(const adt_u32List_t *self)
    return NULL;
 }
 
-adt_u32List_elem_t* adt_u32List_iter_next(adt_u32List_elem_t *pElem)
+adt_u32List_elem_t *adt_u32List_iter_next(const adt_u32List_elem_t *elem)
 {
-   if (pElem != NULL)
+   if (elem != NULL)
    {
-      return pElem->pNext;
+      return elem->pNext;
    }
    return NULL;
 }
 
-adt_u32List_elem_t* adt_u32List_iter_prev(adt_u32List_elem_t *pElem)
+adt_u32List_elem_t *adt_u32List_iter_prev(const adt_u32List_elem_t *elem)
 {
-   if (pElem != NULL)
+   if (elem != NULL)
    {
-      return pElem->pPrev;
+      return elem->pPrev;
    }
    return NULL;
 }
@@ -657,7 +657,7 @@ adt_u32List_elem_t* adt_u32List_iter_prev(adt_u32List_elem_t *pElem)
 /**
  * Finds an item in the list and returns an iterator if found.
  */
-adt_u32List_elem_t* adt_u32List_find(const adt_u32List_t *self, uint32_t item)
+adt_u32List_elem_t *adt_u32List_find(const adt_u32List_t *self, const uint32_t item)
 {
    if (self != NULL)
    {
@@ -666,13 +666,13 @@ adt_u32List_elem_t* adt_u32List_find(const adt_u32List_t *self, uint32_t item)
       {
          return NULL; //empty list
       }
-      while(iter != NULL )
+      while(iter != NULL)
       {
          if (iter->item == item)
          {
             return iter;
          }
-         iter=iter->pNext;
+         iter = iter->pNext;
       }
    }
    return NULL;
@@ -680,10 +680,10 @@ adt_u32List_elem_t* adt_u32List_find(const adt_u32List_t *self, uint32_t item)
 
 int32_t adt_u32List_length(const adt_u32List_t *self)
 {
-   int32_t result=0;
+   int32_t result = 0;
    if (self != NULL)
    {
-      adt_u32List_elem_t *iter = self->pFirst;
+      const adt_u32List_elem_t *iter = self->pFirst;
       while(iter != NULL)
       {
          ++result;
@@ -707,27 +707,27 @@ void adt_u32List_clear(adt_u32List_t *self)
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
-void  adt_list_elem_create(adt_list_elem_t *self, void *pItem, adt_list_elem_t *pNext, adt_list_elem_t *pPrev)
+static void adt_list_elem_create(adt_list_elem_t *self, void *item, adt_list_elem_t *next, adt_list_elem_t *prev)
 {
    if (self != NULL)
    {
-      self->pItem = pItem;
-      self->pNext = pNext;
-      self->pPrev = pPrev;
+      self->pItem = item;
+      self->pNext = next;
+      self->pPrev = prev;
    }
 }
 
-adt_list_elem_t*  adt_list_elem_new(void *pItem, adt_list_elem_t *pNext, adt_list_elem_t *pPrev)
+static adt_list_elem_t *adt_list_elem_new(void *item, adt_list_elem_t *next, adt_list_elem_t *prev)
 {
-   adt_list_elem_t *self = (adt_list_elem_t*) malloc(sizeof(adt_list_elem_t));
+   adt_list_elem_t * const self = (adt_list_elem_t*) malloc(sizeof(adt_list_elem_t));
    if (self != NULL)
    {
-      adt_list_elem_create(self,pItem,pNext,pPrev);
+      adt_list_elem_create(self, item, next, prev);
    }
    return self;
 }
 
-void adt_list_elem_delete(adt_list_elem_t *self)
+static void adt_list_elem_delete(adt_list_elem_t *self)
 {
    if (self != NULL)
    {
@@ -735,27 +735,27 @@ void adt_list_elem_delete(adt_list_elem_t *self)
    }
 }
 
-static void  adt_u32List_elem_create(adt_u32List_elem_t *self, uint32_t item, adt_u32List_elem_t *pNext, adt_u32List_elem_t *pPrev)
+static void adt_u32List_elem_create(adt_u32List_elem_t *self, const uint32_t item, adt_u32List_elem_t *next, adt_u32List_elem_t *prev)
 {
    if (self != NULL)
    {
       self->item = item;
-      self->pNext = pNext;
-      self->pPrev = pPrev;
+      self->pNext = next;
+      self->pPrev = prev;
    }
 }
 
-static adt_u32List_elem_t*  adt_u32List_elem_new(uint32_t item, adt_u32List_elem_t *pNext, adt_u32List_elem_t *pPrev)
+static adt_u32List_elem_t *adt_u32List_elem_new(const uint32_t item, adt_u32List_elem_t *next, adt_u32List_elem_t *prev)
 {
-   adt_u32List_elem_t *self = (adt_u32List_elem_t*) malloc(sizeof(adt_u32List_elem_t));
+   adt_u32List_elem_t * const self = (adt_u32List_elem_t*) malloc(sizeof(adt_u32List_elem_t));
    if (self != NULL)
    {
-      adt_u32List_elem_create(self,item,pNext,pPrev);
+      adt_u32List_elem_create(self, item, next, prev);
    }
    return self;
 }
 
-static void  adt_u32List_elem_delete(adt_u32List_elem_t *self)
+static void adt_u32List_elem_delete(adt_u32List_elem_t *self)
 {
    if (self != NULL)
    {

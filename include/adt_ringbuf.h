@@ -103,45 +103,45 @@ typedef struct adt_rbfh_tag
  * Initializes a static element ring buffer with caller-provided storage.
  *
  * @param rbf Pointer to the adt_rbfs_t structure to initialize.
- * @param u8Buffer Pointer to contiguous caller-allocated storage (at least u32NumElem * u8ElemSize bytes).
- * @param u32NumElem Maximum number of elements that can be stored.
- * @param u8ElemSize Size of each element in bytes.
+ * @param buffer Pointer to contiguous caller-allocated storage (at least num_elem * elem_size bytes).
+ * @param num_elem Maximum number of elements that can be stored.
+ * @param elem_size Size of each element in bytes.
  * @return BUF_E_OK (0) on success.
  */
-adt_error_t adt_rbfs_create(adt_rbfs_t* rbf, uint8_t* u8Buffer, uint16_t u32NumElem, uint8_t u8ElemSize);
+adt_error_t adt_rbfs_create(adt_rbfs_t *rbf, uint8_t *buffer, const uint16_t num_elem, const uint8_t elem_size);
 
 /**
  * Inserts an element into the static ring buffer.
  *
- * Copies u8ElemSize bytes from u8Data into the buffer.
+ * Copies elem_size bytes from data into the buffer.
  *
  * @param rbf Pointer to the ring buffer.
- * @param u8Data Pointer to the element data to copy into the buffer.
+ * @param data Pointer to the element data to copy into the buffer.
  * @return BUF_E_OK (0) on success, or BUF_E_OVERFLOW (2) if the buffer is full.
  */
-adt_error_t adt_rbfs_insert(adt_rbfs_t* rbf, const uint8_t* u8Data);
+adt_error_t adt_rbfs_insert(adt_rbfs_t *rbf, const uint8_t *data);
 
 /**
  * Removes the oldest element from the static ring buffer.
  *
- * Copies u8ElemSize bytes from the buffer into u8Data and advances the read pointer.
+ * Copies elem_size bytes from the buffer into data and advances the read pointer.
  *
  * @param rbf Pointer to the ring buffer.
- * @param u8Data Pointer to destination memory where the element will be copied.
+ * @param data Pointer to destination memory where the element will be copied.
  * @return BUF_E_OK (0) on success, or BUF_E_UNDERFLOW (3) if the buffer is empty.
  */
-adt_error_t adt_rbfs_remove(adt_rbfs_t* rbf, uint8_t* u8Data);
+adt_error_t adt_rbfs_remove(adt_rbfs_t *rbf, uint8_t *data);
 
 /**
  * Peeks at the oldest element without removing it from the static ring buffer.
  *
- * Copies u8ElemSize bytes into u8Data without advancing the read pointer.
+ * Copies elem_size bytes into data without advancing the read pointer.
  *
  * @param rbf Pointer to the ring buffer.
- * @param u8Data Pointer to destination memory where the element will be copied.
+ * @param data Pointer to destination memory where the element will be copied.
  * @return BUF_E_OK (0) on success, or BUF_E_UNDERFLOW (3) if the buffer is empty.
  */
-adt_error_t adt_rbfs_peek(const adt_rbfs_t* rbf, uint8_t* u8Data);
+adt_error_t adt_rbfs_peek(const adt_rbfs_t *rbf, uint8_t *data);
 
 /**
  * Returns the number of elements currently stored in the static ring buffer.
@@ -149,7 +149,7 @@ adt_error_t adt_rbfs_peek(const adt_rbfs_t* rbf, uint8_t* u8Data);
  * @param rbf Pointer to the ring buffer.
  * @return Number of stored elements.
  */
-uint16_t adt_rbfs_length(const adt_rbfs_t* rbf);
+uint16_t adt_rbfs_length(const adt_rbfs_t *rbf);
 
 /**
  * Returns the remaining capacity (free slots) in the static ring buffer.
@@ -157,14 +157,14 @@ uint16_t adt_rbfs_length(const adt_rbfs_t* rbf);
  * @param rbf Pointer to the ring buffer.
  * @return Number of additional elements that can be inserted before full.
  */
-uint16_t adt_rbfs_free(const adt_rbfs_t* rbf);
+uint16_t adt_rbfs_free(const adt_rbfs_t *rbf);
 
 /**
  * Clears the static ring buffer, resetting element count and read/write pointers.
  *
  * @param rbf Pointer to the ring buffer.
  */
-void adt_rbfs_clear(adt_rbfs_t* rbf);
+void adt_rbfs_clear(adt_rbfs_t *rbf);
 
 /**
  * Checks if the static ring buffer is empty.
@@ -189,38 +189,38 @@ bool adt_rbfs_is_full(const adt_rbfs_t *rbf);
  * Initializes an embedded uint16_t ring buffer with caller-provided storage.
  *
  * @param rbf Pointer to the adt_rbfu16_t structure to initialize.
- * @param u16Buffer Pointer to caller-allocated array of uint16_t elements.
- * @param u16NumElem Maximum number of uint16_t elements that can be stored.
+ * @param buffer Pointer to caller-allocated array of uint16_t elements.
+ * @param num_elem Maximum number of uint16_t elements that can be stored.
  * @return BUF_E_OK (0) on success, or BUF_E_NOT_OK (1) if pointers are NULL or count is 0.
  */
-adt_error_t adt_rbfu16_create(adt_rbfu16_t* rbf, uint16_t* u16Buffer, uint16_t u16NumElem);
+adt_error_t adt_rbfu16_create(adt_rbfu16_t *rbf, uint16_t *buffer, const uint16_t num_elem);
 
 /**
  * Inserts a uint16_t value into the ring buffer.
  *
  * @param rbf Pointer to the ring buffer.
- * @param u16Data 16-bit unsigned integer value to store.
+ * @param data 16-bit unsigned integer value to store.
  * @return BUF_E_OK (0) on success, BUF_E_OVERFLOW (2) if full, or BUF_E_NOT_OK (1) on invalid argument.
  */
-adt_error_t adt_rbfu16_insert(adt_rbfu16_t* rbf, uint16_t u16Data);
+adt_error_t adt_rbfu16_insert(adt_rbfu16_t *rbf, const uint16_t data);
 
 /**
  * Removes the oldest uint16_t value from the ring buffer.
  *
  * @param rbf Pointer to the ring buffer.
- * @param u16Data Pointer to destination uint16_t where the removed value will be stored.
+ * @param data Pointer to destination uint16_t where the removed value will be stored.
  * @return BUF_E_OK (0) on success, BUF_E_UNDERFLOW (3) if empty, or BUF_E_NOT_OK (1) on invalid argument.
  */
-adt_error_t adt_rbfu16_remove(adt_rbfu16_t* rbf, uint16_t* u16Data);
+adt_error_t adt_rbfu16_remove(adt_rbfu16_t *rbf, uint16_t *data);
 
 /**
  * Peeks at the oldest uint16_t value without removing it from the buffer.
  *
  * @param rbf Pointer to the ring buffer.
- * @param u16Data Pointer to destination uint16_t where the value will be stored.
+ * @param data Pointer to destination uint16_t where the value will be stored.
  * @return BUF_E_OK (0) on success, BUF_E_UNDERFLOW (3) if empty, or BUF_E_NOT_OK (1) on invalid argument.
  */
-adt_error_t adt_rbfu16_peek(const adt_rbfu16_t* rbf, uint16_t* u16Data);
+adt_error_t adt_rbfu16_peek(const adt_rbfu16_t *rbf, uint16_t *data);
 
 /**
  * Returns the number of uint16_t elements currently stored in the ring buffer.
@@ -228,7 +228,7 @@ adt_error_t adt_rbfu16_peek(const adt_rbfu16_t* rbf, uint16_t* u16Data);
  * @param rbf Pointer to the ring buffer.
  * @return Number of stored elements.
  */
-uint16_t adt_rbfu16_length(const adt_rbfu16_t* rbf);
+uint16_t adt_rbfu16_length(const adt_rbfu16_t *rbf);
 
 /**
  * Returns the remaining capacity (free slots) in the uint16_t ring buffer.
@@ -269,53 +269,53 @@ bool adt_rbfu16_is_full(const adt_rbfu16_t *rbf);
  * The buffer will automatically grow dynamically on demand up to ADT_RBFSH_MAX_NUM_ELEM_DEFAULT.
  *
  * @param self Pointer to the adt_rbfh_t structure to initialize.
- * @param u8ElemSize Size of each element in bytes.
+ * @param elem_size Size of each element in bytes.
  * @return BUF_E_OK (0) on success, or BUF_E_NOT_OK (1) on allocation failure or invalid argument.
  */
-adt_buf_err_t adt_rbfh_create(adt_rbfh_t* self, uint8_t u8ElemSize);
+adt_buf_err_t adt_rbfh_create(adt_rbfh_t *self, const uint8_t elem_size);
 
 /**
  * Initializes a heap-managed ring buffer with custom lower and upper capacity limits.
  *
  * @param self Pointer to the adt_rbfh_t structure to initialize.
- * @param u8ElemSize Size of each element in bytes.
- * @param u16MinNumElems Initial minimum number of elements allocated.
- * @param u16MaxNumElems Maximum element capacity before growth is capped (0 for no upper limit up to 65535).
+ * @param elem_size Size of each element in bytes.
+ * @param min_num_elems Initial minimum number of elements allocated.
+ * @param max_num_elems Maximum element capacity before growth is capped (0 for no upper limit up to 65535).
  * @return BUF_E_OK (0) on success, or BUF_E_NOT_OK (1) on allocation failure or invalid argument.
  */
-adt_buf_err_t adt_rbfh_create_with_params(adt_rbfh_t* self, uint8_t u8ElemSize, uint16_t u16MinNumElems, uint16_t u16MaxNumElems);
+adt_buf_err_t adt_rbfh_create_with_params(adt_rbfh_t *self, const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems);
 
 /**
  * Releases heap memory allocated by the ring buffer's internal storage.
  *
  * @param self Pointer to the ring buffer.
  */
-void adt_rbfh_destroy(adt_rbfh_t* self);
+void adt_rbfh_destroy(adt_rbfh_t *self);
 
 /**
  * Allocates and initializes a new heap-managed ring buffer with default capacity limits.
  *
- * @param u8ElemSize Size of each element in bytes.
+ * @param elem_size Size of each element in bytes.
  * @return Pointer to newly allocated adt_rbfh_t, or NULL on allocation failure.
  */
-adt_rbfh_t *adt_rbfh_new(uint8_t u8ElemSize);
+adt_rbfh_t *adt_rbfh_new(const uint8_t elem_size);
 
 /**
  * Allocates and initializes a new heap-managed ring buffer with custom capacity limits.
  *
- * @param u8ElemSize Size of each element in bytes.
- * @param u16MinNumElems Initial minimum number of elements allocated.
- * @param u16MaxNumElems Maximum element capacity (0 for unlimited up to 65535).
+ * @param elem_size Size of each element in bytes.
+ * @param min_num_elems Initial minimum number of elements allocated.
+ * @param max_num_elems Maximum element capacity (0 for unlimited up to 65535).
  * @return Pointer to newly allocated adt_rbfh_t, or NULL on allocation failure.
  */
-adt_rbfh_t *adt_rbfh_new_with_params(uint8_t u8ElemSize, uint16_t u16MinNumElems, uint16_t u16MaxNumElems);
+adt_rbfh_t *adt_rbfh_new_with_params(const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems);
 
 /**
  * Releases internal storage and frees the heap-allocated ring buffer object itself.
  *
  * @param self Pointer to ring buffer previously created with adt_rbfh_new or adt_rbfh_new_with_params.
  */
-void adt_rbfh_delete(adt_rbfh_t* self);
+void adt_rbfh_delete(adt_rbfh_t *self);
 
 /**
  * Type-erased destructor wrapper for adt_rbfh_delete.
@@ -329,34 +329,34 @@ void adt_rbfh_vdelete(void *arg);
 /**
  * Inserts an element into the heap-managed ring buffer, growing internal storage if needed.
  *
- * Copies u8ElemSize bytes from u8Data. If capacity is reached, automatically resizes the internal
+ * Copies elem_size bytes from data. If capacity is reached, automatically resizes the internal
  * heap buffer up to u16MaxNumElem.
  *
  * @param self Pointer to the ring buffer.
- * @param u8Data Pointer to element data to insert.
+ * @param data Pointer to element data to insert.
  * @return BUF_E_OK (0) on success, BUF_E_OVERFLOW (2) if maximum capacity reached, or BUF_E_NOT_OK (1) on failure.
  */
-adt_buf_err_t adt_rbfh_insert(adt_rbfh_t* self, const uint8_t* u8Data);
+adt_buf_err_t adt_rbfh_insert(adt_rbfh_t *self, const uint8_t *data);
 
 /**
  * Removes the oldest element from the heap-managed ring buffer.
  *
- * Copies u8ElemSize bytes into u8Data and advances the read pointer.
+ * Copies elem_size bytes into data and advances the read pointer.
  *
  * @param self Pointer to the ring buffer.
- * @param u8Data Pointer to destination buffer where element will be copied.
+ * @param data Pointer to destination buffer where element will be copied.
  * @return BUF_E_OK (0) on success, or BUF_E_UNDERFLOW (3) if empty.
  */
-adt_buf_err_t adt_rbfh_remove(adt_rbfh_t* self, uint8_t* u8Data);
+adt_buf_err_t adt_rbfh_remove(adt_rbfh_t *self, uint8_t *data);
 
 /**
  * Peeks at the oldest element without removing it from the heap-managed ring buffer.
  *
  * @param self Pointer to the ring buffer.
- * @param u8Data Pointer to destination buffer where element will be copied.
+ * @param data Pointer to destination buffer where element will be copied.
  * @return BUF_E_OK (0) on success, or BUF_E_UNDERFLOW (3) if empty.
  */
-adt_buf_err_t adt_rbfh_peek(const adt_rbfh_t* self, uint8_t* u8Data);
+adt_buf_err_t adt_rbfh_peek(const adt_rbfh_t *self, uint8_t *data);
 
 /**
  * Returns the number of elements currently stored in the ring buffer.
@@ -364,7 +364,7 @@ adt_buf_err_t adt_rbfh_peek(const adt_rbfh_t* self, uint8_t* u8Data);
  * @param self Pointer to the ring buffer.
  * @return Number of stored elements.
  */
-uint16_t adt_rbfh_length(const adt_rbfh_t* self);
+uint16_t adt_rbfh_length(const adt_rbfh_t *self);
 
 /**
  * Returns how many additional elements can be inserted before maximum capacity is exhausted.
@@ -372,14 +372,14 @@ uint16_t adt_rbfh_length(const adt_rbfh_t* self);
  * @param self Pointer to the ring buffer.
  * @return Remaining element capacity.
  */
-uint16_t adt_rbfh_free(const adt_rbfh_t* self);
+uint16_t adt_rbfh_free(const adt_rbfh_t *self);
 
 /**
  * Resets the ring buffer, clearing all elements and rewinding read/write pointers.
  *
  * @param self Pointer to the ring buffer.
  */
-void adt_rbfh_clear(adt_rbfh_t* self);
+void adt_rbfh_clear(adt_rbfh_t *self);
 
 /**
  * Checks if the heap-managed ring buffer is empty.
@@ -398,7 +398,7 @@ bool adt_rbfh_is_empty(const adt_rbfh_t *self);
 bool adt_rbfh_is_full(const adt_rbfh_t *self);
 
 # ifdef UNIT_TEST
-uint16_t adt_rbfh_nextLen(uint16_t wanted);
+uint16_t adt_rbfh_nextLen(const uint16_t wanted);
 # endif
 #endif //ADT_RBFH_ENABLE
 

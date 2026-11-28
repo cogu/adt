@@ -54,16 +54,16 @@ typedef struct u16Map_tag {
  * Initializes a u16Map using caller-provided storage for zero dynamic memory allocation.
  *
  * @param self Pointer to the adt_u16Map_t structure.
- * @param pArray Pointer to caller-allocated array of adt_u16MapElem_t elements.
- * @param max_num_elem Maximum number of elements that can fit in pArray.
- * @param pDestructor Optional element value destructor callback (or NULL).
+ * @param array Pointer to caller-allocated array of adt_u16MapElem_t elements.
+ * @param max_num_elem Maximum number of elements that can fit in array.
+ * @param destructor Optional element value destructor callback (or NULL).
  */
-void adt_u16Map_create(adt_u16Map_t *self, adt_u16MapElem_t *pArray, uint32_t max_num_elem, void (*pDestructor)(void*));
+void adt_u16Map_create(adt_u16Map_t *self, adt_u16MapElem_t *array, const uint32_t max_num_elem, void (*destructor)(void*));
 
 /**
  * Cleans up the map and invokes the destructor on remaining values if enabled.
  *
- * Does not free pArray or self (intended for stack/static structures initialized via adt_u16Map_create).
+ * Does not free array or self (intended for stack/static structures initialized via adt_u16Map_create).
  *
  * @param self Pointer to the map.
  */
@@ -74,10 +74,10 @@ void adt_u16Map_destroy(adt_u16Map_t *self);
  * Dynamically allocates and initializes a new u16Map on the heap.
  *
  * @param max_num_elem Maximum number of elements to allocate storage for.
- * @param pDestructor Optional element value destructor callback (or NULL).
+ * @param destructor Optional element value destructor callback (or NULL).
  * @return Pointer to newly allocated adt_u16Map_t, or NULL on allocation failure.
  */
-adt_u16Map_t *adt_u16Map_new(uint32_t max_num_elem, void (*pDestructor)(void*));
+adt_u16Map_t *adt_u16Map_new(const uint32_t max_num_elem, void (*destructor)(void*));
 
 /**
  * Cleans up map entries, invokes the destructor on remaining values, and frees heap memory.
@@ -138,7 +138,7 @@ void adt_u16Map_clear(adt_u16Map_t *self);
  * @param val Pointer value associated with the key.
  * @return Error code (ADT_NO_ERROR on success or duplicate, ADT_OVERFLOW_ERROR if map capacity exceeded, ADT_INVALID_ARGUMENT_ERROR if self or pBegin is NULL).
  */
-adt_error_t adt_u16Map_insert(adt_u16Map_t *self, uint16_t key, void *val);
+adt_error_t adt_u16Map_insert(adt_u16Map_t *self, const uint16_t key, void *val);
 
 /**
  * Removes a specific element pointer from the map by shifting remaining elements left.
@@ -146,9 +146,9 @@ adt_error_t adt_u16Map_insert(adt_u16Map_t *self, uint16_t key, void *val);
  * Does not call the destructor on the value.
  *
  * @param self Pointer to the map.
- * @param pElem Pointer to the adt_u16MapElem_t inside the map to remove.
+ * @param elem Pointer to the adt_u16MapElem_t inside the map to remove.
  */
-void adt_u16Map_remove(adt_u16Map_t *self, const adt_u16MapElem_t *pElem);
+void adt_u16Map_remove(adt_u16Map_t *self, const adt_u16MapElem_t *elem);
 
 /**
  * Finds an element matching the given key using binary search.
@@ -160,7 +160,7 @@ void adt_u16Map_remove(adt_u16Map_t *self, const adt_u16MapElem_t *pElem);
  * @param key 16-bit unsigned key to search for.
  * @return Pointer to matching adt_u16MapElem_t, or NULL if not found.
  */
-adt_u16MapElem_t* adt_u16Map_find(adt_u16Map_t *self, uint16_t key);
+adt_u16MapElem_t *adt_u16Map_find(adt_u16Map_t *self, const uint16_t key);
 
 /**
  * Finds an element matching both the key and the exact pointer value.
@@ -172,7 +172,7 @@ adt_u16MapElem_t* adt_u16Map_find(adt_u16Map_t *self, uint16_t key);
  * @param val Value pointer to match.
  * @return Pointer to matching adt_u16MapElem_t, or NULL if not found.
  */
-adt_u16MapElem_t* adt_u16Map_find_exact(adt_u16Map_t *self, uint16_t key, const void *val);
+adt_u16MapElem_t *adt_u16Map_find_exact(adt_u16Map_t *self, const uint16_t key, const void *val);
 
 /**
  * Returns the current number of elements stored in the map.
@@ -194,10 +194,10 @@ bool adt_u16Map_is_empty(const adt_u16Map_t *self);
  * Initializes the internal iterator at the specified element (or the first element if NULL/out of bounds).
  *
  * @param self Pointer to the map.
- * @param pElem Starting element pointer, or NULL to start from the beginning.
+ * @param elem Starting element pointer, or NULL to start from the beginning.
  * @return Pointer to the current element, or NULL if the map is empty.
  */
-adt_u16MapElem_t* adt_u16Map_iter_init(adt_u16Map_t *self, adt_u16MapElem_t *pElem);
+adt_u16MapElem_t *adt_u16Map_iter_init(adt_u16Map_t *self, adt_u16MapElem_t *elem);
 
 /**
  * Advances the iterator to the next element in ascending key order.
@@ -205,7 +205,7 @@ adt_u16MapElem_t* adt_u16Map_iter_init(adt_u16Map_t *self, adt_u16MapElem_t *pEl
  * @param self Pointer to the map.
  * @return Pointer to next adt_u16MapElem_t, or NULL when iteration finishes.
  */
-adt_u16MapElem_t* adt_u16Map_iter_next(adt_u16Map_t *self);
+adt_u16MapElem_t *adt_u16Map_iter_next(adt_u16Map_t *self);
 
 /**
  * Moves all elements matching key from src map to dest map in sorted order.
@@ -215,7 +215,7 @@ adt_u16MapElem_t* adt_u16Map_iter_next(adt_u16Map_t *self);
  * @param key 16-bit unsigned key of elements to transfer.
  * @return Total number of elements moved.
  */
-uint32_t adt_u16Map_move_elem(adt_u16Map_t *dest, adt_u16Map_t *src, uint16_t key);
+uint32_t adt_u16Map_move_elem(adt_u16Map_t *dest, adt_u16Map_t *src, const uint16_t key);
 
 /**
  * Searches the entire map and removes all entries matching the given value pointer.

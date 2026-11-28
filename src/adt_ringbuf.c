@@ -46,9 +46,9 @@
 // PRIVATE FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
-static adt_error_t adt_rbfh_grow(adt_rbfh_t* self);
-static void adt_rbfh_swapBuffers(adt_rbfh_t* self, uint8_t *newAllocBuf, uint16_t newAllocLen);
-DYN_STATIC  uint16_t adt_rbfh_nextLen(uint16_t wanted);
+static adt_error_t adt_rbfh_grow(adt_rbfh_t *self);
+static void adt_rbfh_swapBuffers(adt_rbfh_t *self, uint8_t *new_alloc_buf, const uint16_t new_alloc_len);
+DYN_STATIC  uint16_t adt_rbfh_nextLen(const uint16_t wanted);
 #endif
 
 
@@ -62,118 +62,118 @@ DYN_STATIC  uint16_t adt_rbfh_nextLen(uint16_t wanted);
 // PUBLIC FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
 
-adt_error_t adt_rbfs_create(adt_rbfs_t* u8Rbf, uint8_t* u8Buffer, uint16_t u16NumElem, uint8_t u8ElemSize)
+adt_error_t adt_rbfs_create(adt_rbfs_t *rbf, uint8_t *buffer, const uint16_t num_elem, const uint8_t elem_size)
 {
-   if ((u8Rbf == NULL) || (u8Buffer == NULL) || (u16NumElem == 0) || (u8ElemSize == 0))
+   if ((rbf == NULL) || (buffer == NULL) || (num_elem == 0u) || (elem_size == 0u))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   u8Rbf->u8Buffer = u8Buffer;
-   u8Rbf->u8ReadPtr = u8Buffer;
-   u8Rbf->u8WritePtr = u8Buffer;
-   u8Rbf->u8ElemSize = u8ElemSize;
-   u8Rbf->u16MaxNumElem = u16NumElem;
-   u8Rbf->u16NumElem = 0;
+   rbf->u8Buffer = buffer;
+   rbf->u8ReadPtr = buffer;
+   rbf->u8WritePtr = buffer;
+   rbf->u8ElemSize = elem_size;
+   rbf->u16MaxNumElem = num_elem;
+   rbf->u16NumElem = 0u;
    return ADT_NO_ERROR;
 }
 
-adt_error_t adt_rbfs_insert(adt_rbfs_t* u8Rbf, const uint8_t* u8Data)
+adt_error_t adt_rbfs_insert(adt_rbfs_t *rbf, const uint8_t *data)
 {
-   if ((u8Rbf == NULL) || (u8Data == NULL))
+   if ((rbf == NULL) || (data == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   uint8_t u8i;
-   uint8_t* u8EndPtr = u8Rbf->u8Buffer + (((size_t) u8Rbf->u16MaxNumElem) * u8Rbf->u8ElemSize);
+   const uint8_t * const end_ptr = rbf->u8Buffer + (((size_t) rbf->u16MaxNumElem) * rbf->u8ElemSize);
 
-   if (u8Rbf->u16NumElem >= u8Rbf->u16MaxNumElem)
+   if (rbf->u16NumElem >= rbf->u16MaxNumElem)
    {
       return ADT_OVERFLOW_ERROR;
    }
 
-   u8Rbf->u16NumElem++;
+   rbf->u16NumElem++;
 
    //copy data from elem to buffer
-   for (u8i = 0; u8i < u8Rbf->u8ElemSize; u8i++)
+   const uint8_t *src = data;
+   for (uint8_t i = 0u; i < rbf->u8ElemSize; i++)
    {
-      *(u8Rbf->u8WritePtr++) = *(u8Data++);
+      *(rbf->u8WritePtr++) = *(src++);
    }
 
-   if (u8Rbf->u8WritePtr >= u8EndPtr)
+   if (rbf->u8WritePtr >= end_ptr)
    {
       //rewind
-      u8Rbf->u8WritePtr = u8Rbf->u8Buffer;
+      rbf->u8WritePtr = rbf->u8Buffer;
    }
 
    return ADT_NO_ERROR;
 }
 
-adt_error_t adt_rbfs_remove(adt_rbfs_t* u8Rbf, uint8_t* u8Data)
+adt_error_t adt_rbfs_remove(adt_rbfs_t *rbf, uint8_t *data)
 {
-   if ((u8Rbf == NULL) || (u8Data == NULL))
+   if ((rbf == NULL) || (data == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   uint8_t u8i;
-   uint8_t* u8EndPtr = u8Rbf->u8Buffer + (((size_t) u8Rbf->u16MaxNumElem) * u8Rbf->u8ElemSize);
+   const uint8_t * const end_ptr = rbf->u8Buffer + (((size_t) rbf->u16MaxNumElem) * rbf->u8ElemSize);
 
-   if (u8Rbf->u16NumElem == 0)
+   if (rbf->u16NumElem == 0u)
    {
       return ADT_UNDERFLOW_ERROR;
    }
 
-   for (u8i = 0; u8i < u8Rbf->u8ElemSize; u8i++)
+   uint8_t *dst = data;
+   for (uint8_t i = 0u; i < rbf->u8ElemSize; i++)
    {
-      *(u8Data++) = *(u8Rbf->u8ReadPtr++);
+      *(dst++) = *(rbf->u8ReadPtr++);
    }
 
-   if (u8Rbf->u8ReadPtr >= u8EndPtr)
+   if (rbf->u8ReadPtr >= end_ptr)
    {
       //rewind
-      u8Rbf->u8ReadPtr = u8Rbf->u8Buffer;
+      rbf->u8ReadPtr = rbf->u8Buffer;
    }
 
-   u8Rbf->u16NumElem--;
+   rbf->u16NumElem--;
    return ADT_NO_ERROR;
 }
 
-uint16_t adt_rbfs_length(const adt_rbfs_t* u8Rbf)
+uint16_t adt_rbfs_length(const adt_rbfs_t *rbf)
 {
-   return u8Rbf->u16NumElem;
+   return rbf->u16NumElem;
 }
 
-uint16_t adt_rbfs_free(const adt_rbfs_t* rbf)
+uint16_t adt_rbfs_free(const adt_rbfs_t *rbf)
 {
-   return (uint16_t) (rbf->u16MaxNumElem-rbf->u16NumElem);
+   return (uint16_t) (rbf->u16MaxNumElem - rbf->u16NumElem);
 }
 
-adt_error_t adt_rbfs_peek(const adt_rbfs_t* rbf, uint8_t* u8Data)
+adt_error_t adt_rbfs_peek(const adt_rbfs_t *rbf, uint8_t *data)
 {
-   if ((rbf == NULL) || (u8Data == NULL))
+   if ((rbf == NULL) || (data == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   uint8_t u8i;
-   uint8_t* u8ReadPtr = rbf->u8ReadPtr;
+   const uint8_t *read_ptr = rbf->u8ReadPtr;
 
-   if (rbf->u16NumElem == 0)
+   if (rbf->u16NumElem == 0u)
    {
       return ADT_UNDERFLOW_ERROR;
    }
 
-   for (u8i = 0; u8i < rbf->u8ElemSize; u8i++)
+   uint8_t *dst = data;
+   for (uint8_t i = 0u; i < rbf->u8ElemSize; i++)
    {
-      *(u8Data++) = *(u8ReadPtr++);
+      *(dst++) = *(read_ptr++);
    }
 
    return ADT_NO_ERROR;
 }
 
-void adt_rbfs_clear(adt_rbfs_t* rbf)
+void adt_rbfs_clear(adt_rbfs_t *rbf)
 {
    rbf->u8ReadPtr = rbf->u8Buffer;
    rbf->u8WritePtr = rbf->u8Buffer;
-   rbf->u16NumElem = 0;
+   rbf->u16NumElem = 0u;
 }
 
 bool adt_rbfs_is_empty(const adt_rbfs_t *rbf)
@@ -186,30 +186,30 @@ bool adt_rbfs_is_full(const adt_rbfs_t *rbf)
    return (rbf != NULL) && (rbf->u16NumElem >= rbf->u16MaxNumElem);
 }
 
-adt_error_t adt_rbfu16_create(adt_rbfu16_t* rbf, uint16_t* u16Buffer, uint16_t u16NumElem){
-   if ((rbf != NULL) && (u16Buffer != NULL) && (u16NumElem > 0)){
-      rbf->u16Buffer = u16Buffer;
-      rbf->u16MaxNumElem = u16NumElem;
-      rbf->u16NumElem = 0;
-      rbf->u16ReadPtr = u16Buffer;
-      rbf->u16WritePtr = u16Buffer;
+adt_error_t adt_rbfu16_create(adt_rbfu16_t *rbf, uint16_t *buffer, const uint16_t num_elem){
+   if ((rbf != NULL) && (buffer != NULL) && (num_elem > 0u)){
+      rbf->u16Buffer = buffer;
+      rbf->u16MaxNumElem = num_elem;
+      rbf->u16NumElem = 0u;
+      rbf->u16ReadPtr = buffer;
+      rbf->u16WritePtr = buffer;
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_rbfu16_insert(adt_rbfu16_t* rbf, uint16_t u16Data){
-   if( rbf != NULL ){
-      uint16_t *pEndPtr = rbf->u16Buffer + rbf->u16MaxNumElem;
+adt_error_t adt_rbfu16_insert(adt_rbfu16_t *rbf, const uint16_t data){
+   if(rbf != NULL){
+      const uint16_t * const end_ptr = rbf->u16Buffer + rbf->u16MaxNumElem;
       if(rbf->u16NumElem >= rbf->u16MaxNumElem){
          //full
          return ADT_OVERFLOW_ERROR;
       }
       rbf->u16NumElem++;
-      *rbf->u16WritePtr++ = u16Data;
-      if (rbf->u16WritePtr >= pEndPtr)
+      *rbf->u16WritePtr++ = data;
+      if (rbf->u16WritePtr >= end_ptr)
       {
-          //rewind
+         //rewind
          rbf->u16WritePtr = rbf->u16Buffer;
       }
       return ADT_NO_ERROR;
@@ -217,17 +217,17 @@ adt_error_t adt_rbfu16_insert(adt_rbfu16_t* rbf, uint16_t u16Data){
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_rbfu16_remove(adt_rbfu16_t* rbf, uint16_t* u16Data){
-   if( (rbf != NULL) && (u16Data != NULL) ){
-      uint16_t *pEndPtr = rbf->u16Buffer + rbf->u16MaxNumElem;
-      if(rbf->u16NumElem == 0){
+adt_error_t adt_rbfu16_remove(adt_rbfu16_t *rbf, uint16_t *data){
+   if((rbf != NULL) && (data != NULL)){
+      const uint16_t * const end_ptr = rbf->u16Buffer + rbf->u16MaxNumElem;
+      if(rbf->u16NumElem == 0u){
          //empty
          return ADT_UNDERFLOW_ERROR;
       }
-      *u16Data = *rbf->u16ReadPtr++;
-      if (rbf->u16ReadPtr >= pEndPtr)
+      *data = *rbf->u16ReadPtr++;
+      if (rbf->u16ReadPtr >= end_ptr)
       {
-          //rewind
+         //rewind
          rbf->u16ReadPtr = rbf->u16Buffer;
       }
       rbf->u16NumElem--;
@@ -236,23 +236,23 @@ adt_error_t adt_rbfu16_remove(adt_rbfu16_t* rbf, uint16_t* u16Data){
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_rbfu16_peek(const adt_rbfu16_t* rbf, uint16_t* u16Data){
-   if( (rbf != NULL) && (u16Data != NULL) ){
-      if(rbf->u16NumElem == 0){
+adt_error_t adt_rbfu16_peek(const adt_rbfu16_t *rbf, uint16_t *data){
+   if((rbf != NULL) && (data != NULL)){
+      if(rbf->u16NumElem == 0u){
          //empty
          return ADT_UNDERFLOW_ERROR;
       }
-      *u16Data = *rbf->u16ReadPtr;
+      *data = *rbf->u16ReadPtr;
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-uint16_t adt_rbfu16_length(const adt_rbfu16_t* rbf){
+uint16_t adt_rbfu16_length(const adt_rbfu16_t *rbf){
    if(rbf != NULL){
       return rbf->u16NumElem;
    }
-   return 0;
+   return 0u;
 }
 
 uint16_t adt_rbfu16_free(const adt_rbfu16_t *rbf)
@@ -286,24 +286,24 @@ bool adt_rbfu16_is_full(const adt_rbfu16_t *rbf)
 
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
 /**
- * Creates new heap-managed ringbuffer containing elements of fixed size (u8ElemSize)
+ * Creates new heap-managed ringbuffer containing elements of fixed size (elem_size)
  */
-adt_error_t adt_rbfh_create(adt_rbfh_t* self, uint8_t u8ElemSize)
+adt_error_t adt_rbfh_create(adt_rbfh_t *self, const uint8_t elem_size)
 {
-   return adt_rbfh_create_with_params(self, u8ElemSize, ADT_RBFSH_MIN_NUM_ELEM, ADT_RBFSH_MAX_NUM_ELEM);
+   return adt_rbfh_create_with_params(self, elem_size, ADT_RBFSH_MIN_NUM_ELEM, ADT_RBFSH_MAX_NUM_ELEM);
 }
 
 /**
  * More advanced constructor which allows user to select lower and upper limit of the number of elements
- * When u16MaxNumElems is 0, it is treated as if it has no upper limit
+ * When max_num_elems is 0, it is treated as if it has no upper limit
  */
-adt_error_t adt_rbfh_create_with_params(adt_rbfh_t* self, uint8_t u8ElemSize, uint16_t u16MinNumElems, uint16_t u16MaxNumElems)
+adt_error_t adt_rbfh_create_with_params(adt_rbfh_t *self, const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems)
 {
-   if ( (self != NULL) && (u8ElemSize > 0) && ( (u16MaxNumElems == 0) || (u16MaxNumElems > u16MinNumElems) ) )
+   if ( (self != NULL) && (elem_size > 0u) && ( (max_num_elems == 0u) || (max_num_elems > min_num_elems) ) )
    {
-      if (u16MinNumElems > 0)
+      if (min_num_elems > 0u)
       {
-         self->u8AllocBuf = (uint8_t*) malloc( ((size_t) u8ElemSize) * u16MinNumElems);
+         self->u8AllocBuf = (uint8_t*) malloc( ((size_t) elem_size) * min_num_elems);
          if (self->u8AllocBuf == NULL)
          {
             return ADT_MEM_ERROR;
@@ -313,10 +313,10 @@ adt_error_t adt_rbfh_create_with_params(adt_rbfh_t* self, uint8_t u8ElemSize, ui
       {
          self->u8AllocBuf = NULL;
       }
-      self->u16NumElem = 0;
-      self->u16AllocLen = u16MinNumElems;
-      self->u16MaxNumElem = (u16MaxNumElems == 0)? USHRT_MAX : u16MaxNumElems;
-      self->u8ElemSize = u8ElemSize;
+      self->u16NumElem = 0u;
+      self->u16AllocLen = min_num_elems;
+      self->u16MaxNumElem = (max_num_elems == 0u) ? USHRT_MAX : max_num_elems;
+      self->u8ElemSize = elem_size;
       self->u8ReadPtr = self->u8AllocBuf;
       self->u8WritePtr = self->u8AllocBuf;
       return ADT_NO_ERROR;
@@ -327,7 +327,7 @@ adt_error_t adt_rbfh_create_with_params(adt_rbfh_t* self, uint8_t u8ElemSize, ui
 /**
  * Destructor
  */
-void adt_rbfh_destroy(adt_rbfh_t* self)
+void adt_rbfh_destroy(adt_rbfh_t *self)
 {
    if ( (self != NULL) && (self->u8AllocBuf != NULL) )
    {
@@ -338,12 +338,12 @@ void adt_rbfh_destroy(adt_rbfh_t* self)
 /**
  * Allocates and returns new ringbuffer allocated from heap.
  */
-adt_rbfh_t *adt_rbfh_new(uint8_t u8ElemSize)
+adt_rbfh_t *adt_rbfh_new(const uint8_t elem_size)
 {
    adt_rbfh_t *self = (adt_rbfh_t*) malloc(sizeof(adt_rbfh_t));
    if (self != NULL)
    {
-      adt_buf_err_t result = adt_rbfh_create(self, u8ElemSize);
+      const adt_buf_err_t result = adt_rbfh_create(self, elem_size);
       if (result != BUF_E_OK)
       {
          free(self);
@@ -356,12 +356,12 @@ adt_rbfh_t *adt_rbfh_new(uint8_t u8ElemSize)
 /**
  * Same as adt_rbfh_new but internally calls adt_rbfh_create_with_params.
  */
-adt_rbfh_t *adt_rbfh_new_with_params(uint8_t u8ElemSize, uint16_t u16MinNumElems, uint16_t u16MaxNumElems)
+adt_rbfh_t *adt_rbfh_new_with_params(const uint8_t elem_size, const uint16_t min_num_elems, const uint16_t max_num_elems)
 {
    adt_rbfh_t *self = (adt_rbfh_t*) malloc(sizeof(adt_rbfh_t));
    if (self != NULL)
    {
-      adt_buf_err_t result = adt_rbfh_create_with_params(self, u8ElemSize, u16MinNumElems, u16MaxNumElems);
+      const adt_buf_err_t result = adt_rbfh_create_with_params(self, elem_size, min_num_elems, max_num_elems);
       if (result != BUF_E_OK)
       {
          free(self);
@@ -374,7 +374,7 @@ adt_rbfh_t *adt_rbfh_new_with_params(uint8_t u8ElemSize, uint16_t u16MinNumElems
 /**
  * Deletes ringbuffer created using adt_rbfh_new or adt_rbfh_new_with_params
  */
-void adt_rbfh_delete(adt_rbfh_t* self)
+void adt_rbfh_delete(adt_rbfh_t *self)
 {
    if (self != NULL)
    {
@@ -393,27 +393,27 @@ void adt_rbfh_vdelete(void *arg)
 
 
 /**
- * Inserts one element into the rinbguffer
+ * Inserts one element into the ringbuffer
  */
-adt_error_t adt_rbfh_insert(adt_rbfh_t* self, const uint8_t* u8Data)
+adt_error_t adt_rbfh_insert(adt_rbfh_t *self, const uint8_t *data)
 {
-   if ((self == NULL) || (u8Data == NULL))
+   if ((self == NULL) || (data == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
    if (self->u16NumElem == self->u16AllocLen)
    {
-      adt_error_t result = adt_rbfh_grow(self);
+      const adt_error_t result = adt_rbfh_grow(self);
       if (result != ADT_NO_ERROR)
       {
          return result;
       }
    }
-   uint8_t* u8EndPtr = self->u8AllocBuf + (((size_t) self->u16AllocLen) * self->u8ElemSize);
+   const uint8_t * const end_ptr = self->u8AllocBuf + (((size_t) self->u16AllocLen) * self->u8ElemSize);
    self->u16NumElem++;
-   memcpy(self->u8WritePtr, u8Data, (size_t) self->u8ElemSize);
-   self->u8WritePtr+=self->u8ElemSize;
-   if (self->u8WritePtr == u8EndPtr)
+   memcpy(self->u8WritePtr, data, (size_t) self->u8ElemSize);
+   self->u8WritePtr += self->u8ElemSize;
+   if (self->u8WritePtr == end_ptr)
    {
       self->u8WritePtr = self->u8AllocBuf;
    }
@@ -423,20 +423,20 @@ adt_error_t adt_rbfh_insert(adt_rbfh_t* self, const uint8_t* u8Data)
 /**
  * Removes (and copies) oldest element from the ringbuffer.
  */
-adt_error_t adt_rbfh_remove(adt_rbfh_t* self, uint8_t* u8Data)
+adt_error_t adt_rbfh_remove(adt_rbfh_t *self, uint8_t *data)
 {
-   if ((self == NULL) || (u8Data == NULL))
+   if ((self == NULL) || (data == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   if (self->u16NumElem == 0)
+   if (self->u16NumElem == 0u)
    {
       return ADT_UNDERFLOW_ERROR;
    }
-   uint8_t* u8EndPtr = self->u8AllocBuf + (((size_t) self->u16AllocLen) * self->u8ElemSize);
-   memcpy(u8Data, self->u8ReadPtr, (size_t) self->u8ElemSize);
-   self->u8ReadPtr+=self->u8ElemSize;
-   if (self->u8ReadPtr == u8EndPtr)
+   const uint8_t * const end_ptr = self->u8AllocBuf + (((size_t) self->u16AllocLen) * self->u8ElemSize);
+   memcpy(data, self->u8ReadPtr, (size_t) self->u8ElemSize);
+   self->u8ReadPtr += self->u8ElemSize;
+   if (self->u8ReadPtr == end_ptr)
    {
       self->u8ReadPtr = self->u8AllocBuf;
    }
@@ -447,18 +447,18 @@ adt_error_t adt_rbfh_remove(adt_rbfh_t* self, uint8_t* u8Data)
 /**
  * Copies oldest data element but does not (yet) remove it from the buffer.
  */
-adt_error_t adt_rbfh_peek(const adt_rbfh_t* self, uint8_t* u8Data)
+adt_error_t adt_rbfh_peek(const adt_rbfh_t *self, uint8_t *data)
 {
-   if ((self == NULL) || (u8Data == NULL))
+   if ((self == NULL) || (data == NULL))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   if (self->u16NumElem == 0)
+   if (self->u16NumElem == 0u)
    {
       return ADT_UNDERFLOW_ERROR;
    }
 
-   memcpy(u8Data, self->u8ReadPtr, (size_t) self->u8ElemSize);
+   memcpy(data, self->u8ReadPtr, (size_t) self->u8ElemSize);
 
    return ADT_NO_ERROR;
 }
@@ -466,36 +466,36 @@ adt_error_t adt_rbfh_peek(const adt_rbfh_t* self, uint8_t* u8Data)
 /**
  * Returns the number of elements waiting to be removed/read
  */
-uint16_t adt_rbfh_length(const adt_rbfh_t* self)
+uint16_t adt_rbfh_length(const adt_rbfh_t *self)
 {
    if (self != NULL)
    {
       return self->u16NumElem;
    }
-   return 0;
+   return 0u;
 }
 
 /**
  * Returns how many elements can still be inserted before internal memory runs out
  */
-uint16_t adt_rbfh_free(const adt_rbfh_t* self)
+uint16_t adt_rbfh_free(const adt_rbfh_t *self)
 {
    if (self != NULL)
    {
-      return USHRT_MAX - self->u16NumElem;
+      return (uint16_t) (USHRT_MAX - self->u16NumElem);
    }
-   return 0;
+   return 0u;
 }
 
 /**
  * Clears the ringbuffer and resets internal read and write pointers
  */
-void adt_rbfh_clear(adt_rbfh_t* self)
+void adt_rbfh_clear(adt_rbfh_t *self)
 {
    if (self != NULL)
    {
       self->u8ReadPtr = self->u8WritePtr = self->u8AllocBuf;
-      self->u16NumElem = 0;
+      self->u16NumElem = 0u;
    }
 }
 
@@ -516,7 +516,7 @@ bool adt_rbfh_is_full(const adt_rbfh_t *self)
 //////////////////////////////////////////////////////////////////////////////
 
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
-static adt_error_t adt_rbfh_grow(adt_rbfh_t* self)
+static adt_error_t adt_rbfh_grow(adt_rbfh_t *self)
 {
    if (self->u16AllocLen == USHRT_MAX)
    {
@@ -524,12 +524,11 @@ static adt_error_t adt_rbfh_grow(adt_rbfh_t* self)
    }
    else
    {
-      uint8_t *newAllocBuf;
-      uint16_t newAllocLen = adt_rbfh_nextLen(self->u16AllocLen+1);
-      newAllocBuf = (uint8_t*) malloc( ((size_t) self->u8ElemSize) * newAllocLen);
-      if (newAllocBuf != NULL)
+      const uint16_t new_alloc_len = adt_rbfh_nextLen((uint16_t) (self->u16AllocLen + 1u));
+      uint8_t * const new_alloc_buf = (uint8_t*) malloc( ((size_t) self->u8ElemSize) * new_alloc_len);
+      if (new_alloc_buf != NULL)
       {
-         adt_rbfh_swapBuffers(self, newAllocBuf, newAllocLen);
+         adt_rbfh_swapBuffers(self, new_alloc_buf, new_alloc_len);
          return ADT_NO_ERROR;
       }
    }
@@ -543,53 +542,49 @@ static adt_error_t adt_rbfh_grow(adt_rbfh_t* self)
  * 1. Copy all data from the read pointer up to the end of buffer
  * 2. Copy all the data from the beginning of the buffer up to the read pointer
  */
-static void adt_rbfh_swapBuffers(adt_rbfh_t* self, uint8_t *newAllocBuf, uint16_t newAllocLen)
+static void adt_rbfh_swapBuffers(adt_rbfh_t *self, uint8_t *new_alloc_buf, const uint16_t new_alloc_len)
 {
    if ( (self->u8AllocBuf == NULL) || (self->u8ReadPtr == NULL) || (self->u8WritePtr == NULL))
    {
-      self->u8AllocBuf = newAllocBuf;
-      self->u16AllocLen = newAllocLen;
-      self->u8ReadPtr = self->u8WritePtr = newAllocBuf;
-      self->u16NumElem = 0;
+      self->u8AllocBuf = new_alloc_buf;
+      self->u16AllocLen = new_alloc_len;
+      self->u8ReadPtr = self->u8WritePtr = new_alloc_buf;
+      self->u16NumElem = 0u;
    }
    else
    {
-      uint8_t *mark;
-      uint32_t copyLen;
-      uint8_t *u8EndPtr;
-      uint32_t allocSize = ((uint32_t) self->u16AllocLen) * ((uint32_t) self->u8ElemSize);
+      const uint32_t alloc_size = ((uint32_t) self->u16AllocLen) * ((uint32_t) self->u8ElemSize);
       assert(self->u8AllocBuf != NULL);
-      assert(allocSize > 0);
-      u8EndPtr = self->u8AllocBuf + allocSize;
+      assert(alloc_size > 0u);
+      const uint8_t * const end_ptr = self->u8AllocBuf + alloc_size;
       assert(self->u8ReadPtr >= self->u8AllocBuf);
-      assert(self->u8ReadPtr < u8EndPtr);
+      assert(self->u8ReadPtr < end_ptr);
       //Step 1.
-      copyLen = (uint32_t) (u8EndPtr-self->u8ReadPtr);
-      memcpy(newAllocBuf, self->u8ReadPtr, copyLen);
-      mark = newAllocBuf+copyLen;
+      const uint32_t first_copy_len = (uint32_t) (end_ptr - self->u8ReadPtr);
+      memcpy(new_alloc_buf, self->u8ReadPtr, first_copy_len);
+      uint8_t *mark = new_alloc_buf + first_copy_len;
 
       //Step 2.
-      copyLen =  (uint32_t) (self->u8ReadPtr - self->u8AllocBuf);
-      if (copyLen > 0)
+      const uint32_t second_copy_len = (uint32_t) (self->u8ReadPtr - self->u8AllocBuf);
+      if (second_copy_len > 0u)
       {
-         memcpy(mark, self->u8AllocBuf, copyLen);
-         mark+=copyLen;
+         memcpy(mark, self->u8AllocBuf, second_copy_len);
+         mark += second_copy_len;
       }
 
       //Update pointers and free memory
       free(self->u8AllocBuf);
-      self->u8AllocBuf = newAllocBuf;
-      self->u16AllocLen = newAllocLen;
-      self->u8ReadPtr = newAllocBuf;
+      self->u8AllocBuf = new_alloc_buf;
+      self->u16AllocLen = new_alloc_len;
+      self->u8ReadPtr = new_alloc_buf;
       self->u8WritePtr = mark;
    }
 }
 
-DYN_STATIC uint16_t adt_rbfh_nextLen(uint16_t wanted)
+DYN_STATIC uint16_t adt_rbfh_nextLen(const uint16_t wanted)
 {
    static const uint16_t accepted[RBFH_NUM_ACCEPTED_LENGTHS] = {10u, 50u, 100u, 500u, 1000u, 5000u, 10000u, 50000u};
-   uint8_t i;
-   for(i=0u; i<RBFH_NUM_ACCEPTED_LENGTHS; i++)
+   for (uint8_t i = 0u; i < RBFH_NUM_ACCEPTED_LENGTHS; i++)
    {
       if (accepted[i] >= wanted)
       {
