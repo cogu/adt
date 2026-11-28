@@ -13,9 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef MEM_LEAK_CHECK
-# include "CMemLeak.h"
-#endif
 
 #define NUM_ELEM 20
 #define NUM_ELEM_LARGE 2000

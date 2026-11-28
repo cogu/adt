@@ -16,9 +16,6 @@
 #include <malloc.h>
 #include <stdbool.h>
 #include <stddef.h>
-#ifdef MEM_LEAK_CHECK
-# include "CMemLeak.h"
-#endif
 
 
 //////////////////////////////////////////////////////////////////////////////

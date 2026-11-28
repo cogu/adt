@@ -17,9 +17,6 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#ifdef MEM_LEAK_CHECK
-# include "CMemLeak.h"
-#endif
 
 //////////////////////////////////////////////////////////////////////////////
 // LOCAL FUNCTION PROTOTYPES

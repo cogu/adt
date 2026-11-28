@@ -142,7 +142,6 @@ CMake options can be set from command line or using a CMake GUI tool (such as cc
 
 | CMake Option         | Usage                                  | Description                                      |
 |----------------------|----------------------------------------|--------------------------------------------------|
-| LEAK_CHECK           | -DLEAK_CHECK=ON                        | Enables memory leak check detection              |
 | UNIT_TEST            | -DUNIT_TEST=ON                         | Activates UNIT_TEST preprocessor define          |
 | ADT_NO_HEAP_MEM      | -DADT_NO_HEAP_MEM=ON                   | Disable heap memory allocation (zero-heap mode)  |
 | ADT_SANITIZERS       | -DADT_SANITIZERS="address,undefined"   | Enables sanitizers for GCC or Clang              |

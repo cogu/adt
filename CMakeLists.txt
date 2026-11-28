@@ -28,7 +28,6 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     endif()
 
     option(UNIT_TEST "Unit Test Build" OFF)
-    option(LEAK_CHECK "Memory Leak Detection" OFF)
     option(ADT_ENABLE_CLANG_TIDY "Enable clang-tidy static analysis" OFF)
 endif()
 include(CMakeDependentOption)
@@ -65,10 +64,6 @@ if(ADT_SANITIZERS)
     else()
         message(FATAL_ERROR "ADT_SANITIZERS is only supported with GCC or Clang")
     endif()
-endif()
-
-if (LEAK_CHECK)
-    message(STATUS "LEAK_CHECK=${LEAK_CHECK} (ADT)")
 endif()
 
 if (UNIT_TEST)
@@ -119,11 +114,6 @@ if (UNIT_TEST)
     target_compile_definitions(adt PRIVATE UNIT_TEST)
 endif()
 
-if (LEAK_CHECK)
-    target_include_directories(adt PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/test")
-    target_compile_definitions(adt PRIVATE MEM_LEAK_CHECK)
-endif()
-
 if(ADT_NO_HEAP_MEM)
     message(STATUS "ADT_NO_HEAP_MEM=1")
     target_compile_definitions(adt PUBLIC ADT_NO_HEAP_MEM=1)
@@ -154,14 +144,7 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
                 test/adt/testsuite_adt_u16map.c
         )
 
-        set(ADT_LIB_EXTRA)
-        if (LEAK_CHECK)
-            list (APPEND ADT_LIB_EXTRA test/CMemLeak.h)
-            list (APPEND ADT_LIB_EXTRA test/CMemLeak.c)
-        endif()
-
-
-        add_executable(adt_unit test/TestMain.c test/CuTest.c ${ADT_LIB_EXTRA} ${ADT_TEST_SUITE_LIST})
+        add_executable(adt_unit test/TestMain.c test/CuTest.c ${ADT_TEST_SUITE_LIST})
         target_link_libraries(adt_unit PRIVATE adt)
         target_include_directories(adt_unit PRIVATE
                                 "${PROJECT_BINARY_DIR}"
@@ -169,9 +152,6 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
                                 "${CMAKE_CURRENT_SOURCE_DIR}/test"
                                 )
         target_compile_definitions(adt_unit PRIVATE UNIT_TEST)
-        if (LEAK_CHECK)
-            target_compile_definitions(adt_unit PRIVATE MEM_LEAK_CHECK)
-        endif()
 
         enable_testing()
         add_test(NAME adt_unit COMMAND adt_unit)
@@ -188,7 +168,7 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
             test/perf_adt_set.c
             test/perf_adt_map.c
         )
-        add_executable(adt_perf ${ADT_PERF_SRCS} ${ADT_LIB_EXTRA})
+        add_executable(adt_perf ${ADT_PERF_SRCS})
         target_link_libraries(adt_perf PRIVATE adt)
         target_include_directories(adt_perf PRIVATE
                                 "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -196,12 +176,10 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
         target_compile_definitions(adt_perf PRIVATE
             DICTIONARY_PATH="${CMAKE_CURRENT_SOURCE_DIR}/test/enable1.txt"
         )
-        if (NOT LEAK_CHECK)
-            add_test(NAME adt_perf COMMAND adt_perf)
-            set_tests_properties(adt_perf PROPERTIES
-                LABELS "benchmark"
-            )
-        endif()
+        add_test(NAME adt_perf COMMAND adt_perf)
+        set_tests_properties(adt_perf PROPERTIES
+            LABELS "benchmark"
+        )
 
     endif()
 endif()

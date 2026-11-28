@@ -14,9 +14,6 @@
 #include "adt_heap.h"
 #include "test_common.h"
 #include <stddef.h>
-#ifdef MEM_LEAK_CHECK
-# include "CMemLeak.h"
-#endif
 
 //////////////////////////////////////////////////////////////////////////////
 // CONSTANTS AND DATA TYPES

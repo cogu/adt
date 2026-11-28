@@ -15,9 +15,6 @@
 #include <assert.h>
 #include <malloc.h>
 #include <stddef.h>
-#ifdef MEM_LEAK_CHECK
-# include "CMemLeak.h"
-#endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE CONSTANTS AND DATA TYPES

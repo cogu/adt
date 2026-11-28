@@ -8,5 +8,4 @@ build/
 build-*/
 
 #Other
-**/CMemLeak.txt
 .venv/
