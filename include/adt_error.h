@@ -41,7 +41,13 @@ typedef int8_t adt_error_t;
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-const char *adt_error_str(adt_error_t error);
+/**
+ * \brief Translates an ADT error code into a human-readable string description.
+ *
+ * \param error ADT error code.
+ * \return Pointer to a static null-terminated string describing the error.
+ */
+const char *adt_error_str(const adt_error_t error);
 
 #ifdef __cplusplus
 }

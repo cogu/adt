@@ -106,9 +106,9 @@ Follow the pattern established in `adt_streambuffer` to explicitly qualify param
   - Const-qualify local pointers where the pointer itself is not reassigned (`T * const ptr` or `const T * const ptr`).
   - Containers to audit:
     - [ ] `adt_ary.h` / `adt_ary.c`
-    - [ ] `adt_bytearray.h` / `adt_bytearray.c`
-    - [ ] `adt_bytes.h` / `adt_bytes.c`
-    - [ ] `adt_error.h` / `adt_error.c`
+    - [x] `adt_bytearray.h` / `adt_bytearray.c`
+    - [x] `adt_bytes.h` / `adt_bytes.c`
+    - [x] `adt_error.h` / `adt_error.c`
     - [ ] `adt_hash.h` / `adt_hash.c`
     - [ ] `adt_heap.h` / `adt_heap.c`
     - [ ] `adt_list.h` / `adt_list.c`
@@ -136,8 +136,8 @@ Normalize parameter names across all headers and source files to modern, idiomat
   - Examples: `defaultSlabSize` -> `default_slab_size`, `growthFactor` -> `growth_factor`, `maxBufLen` -> `max_buf_len`.
 - [ ] **Containers to audit**:
   - [ ] `adt_ary.h` / `adt_ary.c`
-  - [ ] `adt_bytearray.h` / `adt_bytearray.c`
-  - [ ] `adt_bytes.h` / `adt_bytes.c`
+  - [x] `adt_bytearray.h` / `adt_bytearray.c`
+  - [x] `adt_bytes.h` / `adt_bytes.c`
   - [ ] `adt_hash.h` / `adt_hash.c`
   - [ ] `adt_heap.h` / `adt_heap.c`
   - [ ] `adt_list.h` / `adt_list.c`

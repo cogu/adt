@@ -36,20 +36,20 @@
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
-adt_error_t adt_bytes_create(adt_bytes_t *self, const uint8_t *dataBuf, uint32_t dataLen)
+adt_error_t adt_bytes_create(adt_bytes_t *self, const uint8_t *data, const uint32_t num_bytes)
 {
    if (self != NULL)
    {
-      self->dataLen = dataLen;
+      self->dataLen = num_bytes;
       self->dataBuf = NULL;
-      if ( (dataBuf != NULL) && (dataLen > 0) )
+      if ( (data != NULL) && (num_bytes > 0u) )
       {
-         self->dataBuf = (uint8_t*) malloc(dataLen);
+         self->dataBuf = (uint8_t*) malloc(num_bytes);
          if (self->dataBuf == NULL)
          {
             return ADT_MEM_ERROR;
          }
-         memcpy(self->dataBuf, dataBuf, dataLen);
+         memcpy(self->dataBuf, data, num_bytes);
       }
       return ADT_NO_ERROR;
    }
@@ -64,12 +64,12 @@ void adt_bytes_destroy(adt_bytes_t *self)
    }
 }
 
-adt_bytes_t *adt_bytes_new(const uint8_t *dataBuf, uint32_t dataLen)
+adt_bytes_t *adt_bytes_new(const uint8_t *data, const uint32_t num_bytes)
 {
    adt_bytes_t *self = (adt_bytes_t*) malloc(sizeof(adt_bytes_t));
    if (self != NULL)
    {
-      adt_error_t result = adt_bytes_create(self, dataBuf, dataLen);
+      const adt_error_t result = adt_bytes_create(self, data, num_bytes);
       if (result != ADT_NO_ERROR)
       {
          free(self);
@@ -83,13 +83,13 @@ adt_bytes_t *adt_bytes_new_cstr(const char *cstr)
 {
    if (cstr != NULL)
    {
-      uint32_t dataLen = (uint32_t) strlen(cstr);
-      return adt_bytes_new((const uint8_t*) cstr, dataLen);
+      const uint32_t num_bytes = (uint32_t) strlen(cstr);
+      return adt_bytes_new((const uint8_t*) cstr, num_bytes);
    }
    return NULL;
 }
 
-adt_bytes_t *adt_bytes_clone(const adt_bytes_t* other)
+adt_bytes_t *adt_bytes_clone(const adt_bytes_t *other)
 {
    if (other != NULL)
    {

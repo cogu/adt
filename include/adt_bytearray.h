@@ -65,11 +65,11 @@ adt_bytearray_t *adt_bytearray_new(void);
 /**
  * \brief Creates a new heap-allocated byte array initialized with a copy of raw data.
  *
- * \param pData Pointer to source byte buffer.
- * \param u32DataLen Number of bytes to copy.
+ * \param data Pointer to source byte buffer.
+ * \param num_bytes Number of bytes to copy.
  * \return Newly allocated byte array, or NULL on failure.
  */
-adt_bytearray_t *adt_bytearray_make(const uint8_t *pData, uint32_t u32DataLen);
+adt_bytearray_t *adt_bytearray_make(const uint8_t *data, const uint32_t num_bytes);
 
 /**
  * \brief Creates a new heap-allocated byte array initialized with the contents of a null-terminated C string (excluding the null terminator).
@@ -107,60 +107,60 @@ void adt_bytearray_vdelete(void *arg);
  * \brief Updates the growth policy for subsequent allocations.
  *
  * Set to 0 to use the default geometric growth policy. If set to a value > 0,
- * the array grows in fixed linear increments of u32GrowSize bytes (capped at 32 MB).
+ * the array grows in fixed linear increments of growth_size bytes (capped at 32 MB).
  *
  * \param self Pointer to the byte array.
- * \param u32GrowSize Growth chunk size in bytes (0 for geometric growth, maximum allowed is 32 MB).
+ * \param growth_size Growth chunk size in bytes (0 for geometric growth, maximum allowed is 32 MB).
  */
-void adt_bytearray_set_growth_size(adt_bytearray_t *self, uint32_t u32GrowSize);
+void adt_bytearray_set_growth_size(adt_bytearray_t *self, const uint32_t growth_size);
 
 /**
- * \brief Ensures that capacity is at least u32NewLen bytes without changing the logical length of the array.
+ * \brief Ensures that capacity is at least new_len bytes without changing the logical length of the array.
  *
  * \param self Pointer to the byte array.
- * \param u32NewLen Required minimum allocated capacity in bytes.
+ * \param new_len Required minimum allocated capacity in bytes.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_bytearray_reserve(adt_bytearray_t *self, uint32_t u32NewLen);
+adt_error_t adt_bytearray_reserve(adt_bytearray_t *self, const uint32_t new_len);
 
 /**
- * \brief Grows the allocated capacity to at least u32MinLen using the configured growth policy.
+ * \brief Grows the allocated capacity to at least min_len using the configured growth policy.
  *
  * \param self Pointer to the byte array.
- * \param u32MinLen Minimum desired allocated capacity.
+ * \param min_len Minimum desired allocated capacity.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_bytearray_grow(adt_bytearray_t *self, uint32_t u32MinLen);
+adt_error_t adt_bytearray_grow(adt_bytearray_t *self, const uint32_t min_len);
 
 /**
  * \brief Appends raw bytes to the end of the array, automatically expanding capacity if needed.
  *
  * \param self Pointer to the byte array.
- * \param pData Pointer to data to append.
- * \param u32DataLen Number of bytes to append.
+ * \param data Pointer to data to append.
+ * \param num_bytes Number of bytes to append.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_bytearray_append(adt_bytearray_t *self, const uint8_t *pData, uint32_t u32DataLen);
+adt_error_t adt_bytearray_append(adt_bytearray_t *self, const uint8_t *data, const uint32_t num_bytes);
 
 /**
- * \brief Discards all bytes preceding pSrc, shifting the remaining bytes to the beginning of the array.
+ * \brief Discards all bytes preceding src, shifting the remaining bytes to the beginning of the array.
  *
  * \param self Pointer to the byte array.
- * \param pSrc Pointer to a byte within the array buffer.
- * \return ADT_NO_ERROR on success, or ADT_INVALID_ARGUMENT_ERROR if pSrc is out of bounds.
+ * \param src Pointer to a byte within the array buffer.
+ * \return ADT_NO_ERROR on success, or ADT_INVALID_ARGUMENT_ERROR if src is out of bounds.
  */
-adt_error_t adt_bytearray_trim_left(adt_bytearray_t *self, const uint8_t *pSrc);
+adt_error_t adt_bytearray_trim_left(adt_bytearray_t *self, const uint8_t *src);
 
 /**
- * \brief Changes the size of the array to u32NewLen.
+ * \brief Changes the size of the array to new_len.
  *
  * If the new size is larger than current capacity, memory is allocated.
  *
  * \param self Pointer to the byte array.
- * \param u32NewLen New size in bytes.
+ * \param new_len New size in bytes.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_bytearray_resize(adt_bytearray_t *self, uint32_t u32NewLen);
+adt_error_t adt_bytearray_resize(adt_bytearray_t *self, const uint32_t new_len);
 
 /**
  * \brief Appends a single byte to the end of the array.
@@ -169,7 +169,7 @@ adt_error_t adt_bytearray_resize(adt_bytearray_t *self, uint32_t u32NewLen);
  * \param value Byte to append.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_bytearray_push(adt_bytearray_t *self, uint8_t value);
+adt_error_t adt_bytearray_push(adt_bytearray_t *self, const uint8_t value);
 
 /**
  * \brief Removes and returns the last byte from the array.
@@ -193,7 +193,7 @@ uint8_t *adt_bytearray_data(const adt_bytearray_t *self);
  * \param self Pointer to the byte array.
  * \return Const pointer to internal byte buffer, or NULL if empty or self is NULL.
  */
-uint8_t const* adt_bytearray_const_data(adt_bytearray_t const* self);
+const uint8_t *adt_bytearray_const_data(const adt_bytearray_t *self);
 
 /**
  * \brief Returns the current number of bytes stored in the array.
@@ -232,10 +232,10 @@ bool adt_bytearray_equals(const adt_bytearray_t *lhs, const adt_bytearray_t *rhs
  *
  * \param self Pointer to the byte array.
  * \param data Pointer to external byte buffer.
- * \param dataLen Length of external buffer in bytes.
- * \return true if array length equals dataLen and byte contents match, false otherwise.
+ * \param num_bytes Length of external buffer in bytes.
+ * \return true if array length equals num_bytes and byte contents match, false otherwise.
  */
-bool adt_bytearray_data_equals(const adt_bytearray_t* self, const uint8_t* data, uint32_t dataLen);
+bool adt_bytearray_data_equals(const adt_bytearray_t *self, const uint8_t *data, const uint32_t num_bytes);
 
 /**
  * \brief Wraps the current byte array contents in a new immutable adt_bytes_t object.

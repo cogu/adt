@@ -30,8 +30,8 @@
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-static adt_error_t adt_bytearray_realloc(adt_bytearray_t *self, uint32_t u32NewLen);
-static uint32_t adt_bytearray_next_capacity(uint32_t current_capacity, uint32_t min_needed);
+static adt_error_t adt_bytearray_realloc(adt_bytearray_t *self, const uint32_t new_len);
+static uint32_t adt_bytearray_next_capacity(const uint32_t current_capacity, const uint32_t min_needed);
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -66,7 +66,7 @@ void adt_bytearray_destroy(adt_bytearray_t *self)
 
 adt_bytearray_t *adt_bytearray_new(void)
 {
-   adt_bytearray_t *self = (adt_bytearray_t*) malloc(sizeof(adt_bytearray_t));
+   adt_bytearray_t * const self = (adt_bytearray_t*) malloc(sizeof(adt_bytearray_t));
    if (self != NULL)
    {
       adt_bytearray_create(self);
@@ -74,15 +74,15 @@ adt_bytearray_t *adt_bytearray_new(void)
    return self;
 }
 
-adt_bytearray_t *adt_bytearray_make(const uint8_t *pData, uint32_t u32DataLen)
+adt_bytearray_t *adt_bytearray_make(const uint8_t *data, const uint32_t num_bytes)
 {
-   if (pData != NULL)
+   if (data != NULL)
    {
       adt_bytearray_t *self = adt_bytearray_new();
       if (self != NULL)
       {
-         adt_error_t errorCode = adt_bytearray_append(self, pData, u32DataLen);
-         if (errorCode != ADT_NO_ERROR)
+         const adt_error_t error_code = adt_bytearray_append(self, data, num_bytes);
+         if (error_code != ADT_NO_ERROR)
          {
             adt_bytearray_delete(self);
             self = NULL;
@@ -97,7 +97,7 @@ adt_bytearray_t *adt_bytearray_make_cstr(const char *cstr)
 {
    if (cstr != NULL)
    {
-      size_t len = strlen(cstr);
+      const size_t len = strlen(cstr);
       return adt_bytearray_make((const uint8_t*) cstr, (uint32_t) len);
    }
    return NULL;
@@ -107,7 +107,7 @@ adt_bytearray_t *adt_bytearray_clone(const adt_bytearray_t *other)
 {
    if (other != NULL)
    {
-      adt_bytearray_t *clone = adt_bytearray_make(other->pData, other->u32CurLen);
+      adt_bytearray_t * const clone = adt_bytearray_make(other->pData, other->u32CurLen);
       if ((clone != NULL) && (other->u32GrowSize > 0u))
       {
          clone->u32GrowSize = other->u32GrowSize;
@@ -131,24 +131,21 @@ void adt_bytearray_vdelete(void *arg)
    adt_bytearray_delete((adt_bytearray_t*) arg);
 }
 
-void adt_bytearray_set_growth_size(adt_bytearray_t *self, uint32_t u32GrowSize)
+void adt_bytearray_set_growth_size(adt_bytearray_t *self, const uint32_t growth_size)
 {
    if (self != NULL)
    {
-      if (u32GrowSize > ADT_BYTEARRAY_MAX_GROW_SIZE)
-      {
-         u32GrowSize = ADT_BYTEARRAY_MAX_GROW_SIZE;
-      }
-      self->u32GrowSize = u32GrowSize;
+      const uint32_t clamped = (growth_size > ADT_BYTEARRAY_MAX_GROW_SIZE) ? ADT_BYTEARRAY_MAX_GROW_SIZE : growth_size;
+      self->u32GrowSize = clamped;
    }
 }
 
-adt_error_t adt_bytearray_reserve(adt_bytearray_t *self, uint32_t u32NewLen){
-   if(self){
-      if(u32NewLen > self->u32AllocLen){
-         adt_error_t errorCode = adt_bytearray_grow(self,u32NewLen);
-         if(errorCode != ADT_NO_ERROR){
-            return errorCode;
+adt_error_t adt_bytearray_reserve(adt_bytearray_t *self, const uint32_t new_len){
+   if(self != NULL){
+      if(new_len > self->u32AllocLen){
+         const adt_error_t error_code = adt_bytearray_grow(self, new_len);
+         if(error_code != ADT_NO_ERROR){
+            return error_code;
          }
       }
       return ADT_NO_ERROR;
@@ -156,25 +153,23 @@ adt_error_t adt_bytearray_reserve(adt_bytearray_t *self, uint32_t u32NewLen){
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_bytearray_append(adt_bytearray_t *self, const uint8_t *pData, uint32_t u32DataLen){
-   if(self && pData && (u32DataLen > 0)){
-      adt_error_t errorCode = adt_bytearray_reserve(self, self->u32CurLen + u32DataLen);
-      if(errorCode == ADT_NO_ERROR){
-         uint8_t *pNext;
-         pNext = self->pData + self->u32CurLen;
+adt_error_t adt_bytearray_append(adt_bytearray_t *self, const uint8_t *data, const uint32_t num_bytes){
+   if((self != NULL) && (data != NULL) && (num_bytes > 0u)){
+      const adt_error_t error_code = adt_bytearray_reserve(self, self->u32CurLen + num_bytes);
+      if(error_code == ADT_NO_ERROR){
+         uint8_t * const next = self->pData + self->u32CurLen;
          assert(self->u32CurLen <= self->u32AllocLen);
-         assert(u32DataLen <= self->u32AllocLen - self->u32CurLen);
-         memcpy(pNext,pData,u32DataLen);
-         self->u32CurLen+=u32DataLen;
+         assert(num_bytes <= self->u32AllocLen - self->u32CurLen);
+         memcpy(next, data, num_bytes);
+         self->u32CurLen += num_bytes;
       }
-      return errorCode;
+      return error_code;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_bytearray_trim_left(adt_bytearray_t *self, const uint8_t *pSrc){
-   if( (self != NULL) && (pSrc != NULL) && (self->pData <= pSrc) && (pSrc <= self->pData + self->u32CurLen) ){
-      uint32_t start, remain;
+adt_error_t adt_bytearray_trim_left(adt_bytearray_t *self, const uint8_t *src){
+   if( (self != NULL) && (src != NULL) && (self->pData <= src) && (src <= self->pData + self->u32CurLen) ){
       /*
        * boundary cases:
        *    pBegin = self->pData
@@ -187,18 +182,18 @@ adt_error_t adt_bytearray_trim_left(adt_bytearray_t *self, const uint8_t *pSrc){
        *       start = self->u32CurLen
        *       remain = 0
        */
-      start = (uint32_t) (pSrc - self->pData);
-      remain = self->u32CurLen - start;
-      if(pSrc == self->pData){
+      const uint32_t start = (uint32_t) (src - self->pData);
+      const uint32_t remain = self->u32CurLen - start;
+      if(src == self->pData){
          //no action
-         assert(start == 0);
+         assert(start == 0u);
       }
-      else if(remain == 0){
+      else if(remain == 0u){
          //remove all
-         self->u32CurLen = 0;
+         self->u32CurLen = 0u;
       }
       else{
-         memmove(self->pData,pSrc,remain);
+         memmove(self->pData, src, remain);
          self->u32CurLen = remain;
       }
       return ADT_NO_ERROR;
@@ -209,31 +204,31 @@ adt_error_t adt_bytearray_trim_left(adt_bytearray_t *self, const uint8_t *pSrc){
 /**
  * grows byte array using geometric growth (or fixed chunks if u32GrowSize > 0)
  */
-adt_error_t adt_bytearray_grow(adt_bytearray_t *self, uint32_t u32MinLen)
+adt_error_t adt_bytearray_grow(adt_bytearray_t *self, const uint32_t min_len)
 {
    if (self != NULL)
    {
-      if (u32MinLen > self->u32AllocLen)
+      if (min_len > self->u32AllocLen)
       {
-         uint32_t u32NewLen;
+         uint32_t new_len;
          if (self->u32GrowSize > 0u)
          {
-            u32NewLen = self->u32AllocLen;
-            while (u32NewLen < u32MinLen)
+            new_len = self->u32AllocLen;
+            while (new_len < min_len)
             {
-               if (u32NewLen > (UINT32_MAX - self->u32GrowSize))
+               if (new_len > (UINT32_MAX - self->u32GrowSize))
                {
-                  u32NewLen = UINT32_MAX;
+                  new_len = UINT32_MAX;
                   break;
                }
-               u32NewLen += self->u32GrowSize;
+               new_len += self->u32GrowSize;
             }
          }
          else
          {
-            u32NewLen = adt_bytearray_next_capacity(self->u32AllocLen, u32MinLen);
+            new_len = adt_bytearray_next_capacity(self->u32AllocLen, min_len);
          }
-         return adt_bytearray_realloc(self, u32NewLen);
+         return adt_bytearray_realloc(self, new_len);
       }
       return ADT_NO_ERROR;
    }
@@ -241,21 +236,21 @@ adt_error_t adt_bytearray_grow(adt_bytearray_t *self, uint32_t u32MinLen)
 }
 
 /**
- * resizes bytearray to newLen
+ * resizes bytearray to new_len
  */
-adt_error_t adt_bytearray_resize(adt_bytearray_t *self, uint32_t u32NewLen)
+adt_error_t adt_bytearray_resize(adt_bytearray_t *self, const uint32_t new_len)
 {
    if (self != NULL)
    {
-      if (u32NewLen > self->u32AllocLen)
+      if (new_len > self->u32AllocLen)
       {
-         adt_error_t errorCode = adt_bytearray_grow(self, u32NewLen);
-         if (errorCode != ADT_NO_ERROR)
+         const adt_error_t error_code = adt_bytearray_grow(self, new_len);
+         if (error_code != ADT_NO_ERROR)
          {
-            return errorCode;
+            return error_code;
          }
       }
-      self->u32CurLen = u32NewLen;
+      self->u32CurLen = new_len;
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
@@ -264,20 +259,19 @@ adt_error_t adt_bytearray_resize(adt_bytearray_t *self, uint32_t u32NewLen)
 /**
  * Appends a single uint8_t value to the bytearray
  */
-adt_error_t adt_bytearray_push(adt_bytearray_t *self, uint8_t value)
+adt_error_t adt_bytearray_push(adt_bytearray_t *self, const uint8_t value)
 {
    if(self != NULL)
    {
-      adt_error_t errorCode = adt_bytearray_reserve(self, self->u32CurLen + 1);
-      if(errorCode == ADT_NO_ERROR)
+      const adt_error_t error_code = adt_bytearray_reserve(self, self->u32CurLen + 1u);
+      if(error_code == ADT_NO_ERROR)
       {
-         uint8_t *pNext;
-         pNext = self->pData + self->u32CurLen;
+         uint8_t * const next = self->pData + self->u32CurLen;
          assert(self->u32CurLen < self->u32AllocLen);
-         *pNext = value;
+         *next = value;
          self->u32CurLen++;
       }
-      return errorCode;
+      return error_code;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
@@ -298,11 +292,11 @@ uint8_t *adt_bytearray_data(const adt_bytearray_t *self){
    return NULL;
 }
 
-uint8_t const* adt_bytearray_const_data(adt_bytearray_t const* self)
+const uint8_t *adt_bytearray_const_data(const adt_bytearray_t *self)
 {
    if (self != NULL)
    {
-      return (uint8_t const*) self->pData;
+      return (const uint8_t*) self->pData;
    }
    return NULL;
 }
@@ -311,7 +305,7 @@ uint32_t adt_bytearray_length(const adt_bytearray_t *self){
    if(self != NULL){
       return self->u32CurLen;
    }
-   return 0;
+   return 0u;
 }
 
 bool adt_bytearray_is_empty(const adt_bytearray_t *self)
@@ -321,7 +315,7 @@ bool adt_bytearray_is_empty(const adt_bytearray_t *self)
 
 void adt_bytearray_clear(adt_bytearray_t *self){
    if(self != NULL){
-      self->u32CurLen = 0;
+      self->u32CurLen = 0u;
    }
 }
 
@@ -332,48 +326,45 @@ bool adt_bytearray_equals(const adt_bytearray_t *lhs, const adt_bytearray_t *rhs
 {
    if ( (lhs != NULL) && (rhs != NULL) )
    {
-      uint32_t leftLen;
-      uint32_t rightLen;
-      leftLen = adt_bytearray_length(lhs);
-      rightLen = adt_bytearray_length(rhs);
-      if (leftLen == rightLen)
+      const uint32_t left_len = adt_bytearray_length(lhs);
+      const uint32_t right_len = adt_bytearray_length(rhs);
+      if (left_len == right_len)
       {
-         if (leftLen == 0u)
+         if (left_len == 0u)
          {
             return true;
          }
          else
          {
-            return (memcmp(lhs->pData, rhs->pData, leftLen) == 0) ? true : false;
+            return (memcmp(lhs->pData, rhs->pData, left_len) == 0);
          }
       }
    }
    return false;
 }
 
-bool adt_bytearray_data_equals(const adt_bytearray_t* self, const uint8_t* data, uint32_t dataLen)
+bool adt_bytearray_data_equals(const adt_bytearray_t *self, const uint8_t *data, const uint32_t num_bytes)
 {
    if ( (self != NULL) && (data != NULL) )
    {
-      uint32_t myLen;
-      myLen = adt_bytearray_length(self);
-      if (myLen == dataLen)
+      const uint32_t my_len = adt_bytearray_length(self);
+      if (my_len == num_bytes)
       {
-         const uint8_t* myData = self->pData;
-         if (myLen == 0u)
+         const uint8_t * const my_data = self->pData;
+         if (my_len == 0u)
          {
             return true;
          }
          else
          {
-            return (memcmp(myData, data, myLen) == 0) ? true : false;
+            return (memcmp(my_data, data, my_len) == 0);
          }
       }
    }
    return false;
 }
 
-struct adt_bytes_tag* adt_bytearray_bytes(const adt_bytearray_t *self)
+struct adt_bytes_tag *adt_bytearray_bytes(const adt_bytearray_t *self)
 {
    if (self != NULL)
    {
@@ -386,17 +377,17 @@ struct adt_bytes_tag* adt_bytearray_bytes(const adt_bytearray_t *self)
 // PRIVATE FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
 
-static adt_error_t adt_bytearray_realloc(adt_bytearray_t *self, uint32_t u32NewLen) {
+static adt_error_t adt_bytearray_realloc(adt_bytearray_t *self, const uint32_t new_len) {
    if (self != NULL) {
-      uint8_t *pNewData = (uint8_t*) malloc(u32NewLen);
-      if(pNewData != NULL){
+      uint8_t * const new_data = (uint8_t*) malloc(new_len);
+      if(new_data != NULL){
          if(self->pData != NULL) {
-            uint32_t u32CopyLen = (u32NewLen < self->u32CurLen)? u32NewLen : self->u32CurLen;
-            memcpy(pNewData, self->pData, u32CopyLen);
+            const uint32_t copy_len = (new_len < self->u32CurLen) ? new_len : self->u32CurLen;
+            memcpy(new_data, self->pData, copy_len);
             free(self->pData);
          }
-         self->pData = pNewData;
-         self->u32AllocLen = u32NewLen;
+         self->pData = new_data;
+         self->u32AllocLen = new_len;
       }
       else {
          return ADT_MEM_ERROR;
@@ -406,7 +397,7 @@ static adt_error_t adt_bytearray_realloc(adt_bytearray_t *self, uint32_t u32NewL
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-static uint32_t adt_bytearray_next_capacity(uint32_t current_capacity, uint32_t min_needed)
+static uint32_t adt_bytearray_next_capacity(const uint32_t current_capacity, const uint32_t min_needed)
 {
    uint32_t new_capacity = (current_capacity < ADT_BYTEARRAY_MIN_CAPACITY) ? ADT_BYTEARRAY_MIN_CAPACITY : current_capacity;
    while (new_capacity < min_needed)

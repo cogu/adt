@@ -43,11 +43,11 @@ typedef struct adt_bytes_tag
  * \brief Initializes a bytes instance with a copy of a raw byte buffer.
  *
  * \param self Pointer to an existing adt_bytes_t instance.
- * \param dataBuf Pointer to source byte buffer to copy (may be NULL if dataLen is 0).
- * \param dataLen Number of bytes to copy.
+ * \param data Pointer to source byte buffer to copy (may be NULL if num_bytes is 0).
+ * \param num_bytes Number of bytes to copy.
  * \return ADT_NO_ERROR on success, ADT_MEM_ERROR on allocation failure, or ADT_INVALID_ARGUMENT_ERROR if self is NULL.
  */
-adt_error_t adt_bytes_create(adt_bytes_t *self, const uint8_t *dataBuf, uint32_t dataLen);
+adt_error_t adt_bytes_create(adt_bytes_t *self, const uint8_t *data, const uint32_t num_bytes);
 
 /**
  * \brief Frees the internal buffer allocated by the bytes object. Does not free the self pointer.
@@ -59,11 +59,11 @@ void adt_bytes_destroy(adt_bytes_t *self);
 /**
  * \brief Allocates and initializes a new bytes object on the heap with a copy of raw data.
  *
- * \param dataBuf Pointer to source byte buffer to copy.
- * \param dataLen Number of bytes to copy.
+ * \param data Pointer to source byte buffer to copy.
+ * \param num_bytes Number of bytes to copy.
  * \return Pointer to newly allocated bytes object, or NULL on failure.
  */
-adt_bytes_t *adt_bytes_new(const uint8_t *dataBuf, uint32_t dataLen);
+adt_bytes_t *adt_bytes_new(const uint8_t *data, const uint32_t num_bytes);
 
 /**
  * \brief Allocates and initializes a new bytes object from a null-terminated C string.
@@ -79,7 +79,7 @@ adt_bytes_t *adt_bytes_new_cstr(const char *cstr);
  * \param other Pointer to bytes object to clone.
  * \return Pointer to newly allocated duplicate bytes object, or NULL on failure.
  */
-adt_bytes_t *adt_bytes_clone(const adt_bytes_t* other);
+adt_bytes_t *adt_bytes_clone(const adt_bytes_t *other);
 
 /**
  * \brief Destroys the internal buffer and frees the self pointer.
