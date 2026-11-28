@@ -31,14 +31,14 @@
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-static adt_error_t adt_ary_introsort(void **elems, int32_t low, int32_t high, int32_t depth_limit, adt_vlt_func_t *key, bool reverse);
-static adt_error_t adt_ary_insertion_sort_range(void **elems, int32_t start, int32_t end, adt_vlt_func_t *key, bool reverse);
-static adt_error_t adt_ary_heapsort_range(void **elems, int32_t start, int32_t end, adt_vlt_func_t *key, bool reverse);
-static adt_error_t adt_ary_sift_down(void **elems, int32_t start, int32_t count, int32_t root, adt_vlt_func_t *key, bool reverse);
-static adt_error_t adt_ary_partition(void **elems, int32_t low, int32_t high, int32_t *pivot_idx, adt_vlt_func_t *key, bool reverse);
-static adt_error_t adt_ary_median_of_three(void **elems, int32_t a, int32_t b, int32_t c, adt_vlt_func_t *key, bool reverse);
+static adt_error_t adt_ary_introsort(void **elems, int32_t low, int32_t high, int32_t depth_limit, adt_vlt_func_t *key, const bool reverse);
+static adt_error_t adt_ary_insertion_sort_range(void **elems, const int32_t start, const int32_t end, adt_vlt_func_t *key, const bool reverse);
+static adt_error_t adt_ary_heapsort_range(void **elems, const int32_t start, const int32_t end, adt_vlt_func_t *key, const bool reverse);
+static adt_error_t adt_ary_sift_down(void **elems, const int32_t start, const int32_t count, int32_t root, adt_vlt_func_t *key, const bool reverse);
+static adt_error_t adt_ary_partition(void **elems, const int32_t low, const int32_t high, int32_t *pivot_idx, adt_vlt_func_t *key, const bool reverse);
+static adt_error_t adt_ary_median_of_three(void **elems, const int32_t a, const int32_t b, const int32_t c, adt_vlt_func_t *key, const bool reverse);
 static void adt_ary_swap(void **a, void **b);
-static bool adt_ary_elem_less(const void *a, const void *b, adt_vlt_func_t *key, bool reverse, adt_error_t *err);
+static bool adt_ary_elem_less(const void *a, const void *b, adt_vlt_func_t *key, const bool reverse, adt_error_t *err);
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE VARIABLES
@@ -47,41 +47,39 @@ static bool adt_ary_elem_less(const void *a, const void *b, adt_vlt_func_t *key,
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
-adt_ary_t* adt_ary_new(void (*pDestructor)(void*)){
-   adt_ary_t *self;
-   if((self = malloc(sizeof(adt_ary_t)))==NULL){
+adt_ary_t *adt_ary_new(void (*destructor)(void*)){
+   adt_ary_t * const self = (adt_ary_t*) malloc(sizeof(adt_ary_t));
+   if(self == NULL){
       return NULL;
    }
-   adt_ary_create(self,pDestructor);
+   adt_ary_create(self, destructor);
    return self;
 }
-adt_ary_t* adt_ary_make(void** ppElem, int32_t s32Len,void (*pDestructor)(void*)){
-   adt_ary_t *self;
-   int32_t s32i;
-   void **ppDest,**ppSrc;
 
-   if(s32Len>= INT32_MAX){
+adt_ary_t *adt_ary_make(void **elems, const int32_t length, void (*destructor)(void*)){
+   if(length >= INT32_MAX){
       //array length too long
       return NULL;
    }
 
-   if(ppElem == NULL){
+   if(elems == NULL){
       return NULL;
    }
 
-   self = adt_ary_new(pDestructor);
-   if(self==NULL){
+   adt_ary_t * const self = adt_ary_new(destructor);
+   if(self == NULL){
       return NULL;
    }
-   adt_ary_extend(self,s32Len);
-   ppDest=self->pFirst;
-   assert(ppDest != NULL);
-   ppSrc=ppElem;
-   for(s32i=0;s32i<s32Len;s32i++){
-      *(ppDest++) = *(ppSrc++);
+   adt_ary_extend(self, length);
+   void **dest = self->pFirst;
+   assert(dest != NULL);
+   void **src = elems;
+   for(int32_t i = 0; i < length; i++){
+      *(dest++) = *(src++);
    }
    return self;
 }
+
 void adt_ary_delete(adt_ary_t *self){
    if(self != NULL){
       adt_ary_destroy(self);
@@ -89,12 +87,12 @@ void adt_ary_delete(adt_ary_t *self){
    }
 }
 
-void  adt_ary_vdelete(void *arg)
+void adt_ary_vdelete(void *arg)
 {
    adt_ary_delete((adt_ary_t*) arg);
 }
 
-void adt_ary_destructor_enable(adt_ary_t *self, bool enable){
+void adt_ary_destructor_enable(adt_ary_t *self, const bool enable){
    if(self != NULL){
       self->destructorEnable = enable;
    }
@@ -115,74 +113,72 @@ bool adt_ary_destructor_is_enabled(const adt_ary_t *self){
 }
 
 //Accessors
-void** adt_ary_set(adt_ary_t *self, int32_t s32Index, void *pElem){
+void **adt_ary_set(adt_ary_t *self, const int32_t index, void *elem){
    if(self == NULL){
       return NULL;
    }
-   if(s32Index<0){
-      s32Index = (-s32Index);
-      if(s32Index > (self->s32CurLen) ){
+   int32_t resolved_index = index;
+   if(resolved_index < 0){
+      resolved_index = (-resolved_index);
+      if(resolved_index > self->s32CurLen){
          //negative index outside array bounds
          return NULL;
       }
       //negative index inside array bounds
-      s32Index=self->s32CurLen-s32Index;
+      resolved_index = self->s32CurLen - resolved_index;
    }
-   adt_ary_fill(self,((int32_t) s32Index)+1);
-   self->pFirst[s32Index]=pElem;
-   return &self->pFirst[s32Index];
+   adt_ary_fill(self, resolved_index + 1);
+   self->pFirst[resolved_index] = elem;
+   return &self->pFirst[resolved_index];
 }
 
 /**
  * This returns pointer to pointer, make sure to dereference the result.
  * It returns NULL in case a negative index is out of range
  */
-void** adt_ary_get(adt_ary_t *self, int32_t s32Index){
+void **adt_ary_get(adt_ary_t *self, const int32_t index){
    if(self == NULL){
       return NULL;
    }
-   if(s32Index<0){
-      s32Index = (-s32Index);
-      if(s32Index > (self->s32CurLen) ){
+   int32_t resolved_index = index;
+   if(resolved_index < 0){
+      resolved_index = (-resolved_index);
+      if(resolved_index > self->s32CurLen){
          //negative index outside array bounds
          return NULL;
       }
       //negative index inside array bounds
-      s32Index=self->s32CurLen-s32Index;
+      resolved_index = self->s32CurLen - resolved_index;
    }
-   adt_ary_fill(self,(int32_t) (s32Index+1));
-   return &self->pFirst[s32Index];
+   adt_ary_fill(self, resolved_index + 1);
+   return &self->pFirst[resolved_index];
 }
 
 /**
  * If you are certain that the index is going to be within bounds, you can use
  * this convenience function for getting the value without additional pointer dereference.
  */
-void* adt_ary_value(const adt_ary_t *self, int32_t s32Index)
+void *adt_ary_value(const adt_ary_t *self, const int32_t index)
 {
    if(self == NULL){
       return NULL;
    }
-   if(s32Index<0){
-      //negative index inside array bounds ensured by caller
-      s32Index=self->s32CurLen+s32Index;
-   }
-   return self->pFirst[s32Index];
+   const int32_t resolved_index = (index < 0) ? (self->s32CurLen + index) : index;
+   return self->pFirst[resolved_index];
 }
 
 /**
- * Removes the first occurrence of pElem from the array
+ * Removes the first occurrence of elem from the array
  */
-adt_error_t adt_ary_remove(adt_ary_t *self, void *pElem)
+adt_error_t adt_ary_remove(adt_ary_t *self, const void *elem)
 {
    if (self != NULL)
    {
-      int32_t s32Index;
       adt_error_t result = ADT_NO_ERROR;
-      for(s32Index = 0; s32Index < self->s32CurLen; s32Index++ )
+      for(int32_t i = 0; i < self->s32CurLen; i++)
       {
-         if (self->pFirst[s32Index] == pElem){
-            result = adt_ary_splice(self, s32Index, 1);
+         if (self->pFirst[i] == elem){
+            result = adt_ary_splice(self, i, 1);
             break;
          }
       }
@@ -191,7 +187,7 @@ adt_error_t adt_ary_remove(adt_ary_t *self, void *pElem)
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-static int32_t adt_ary_next_capacity(int32_t current_capacity, int32_t min_needed)
+static int32_t adt_ary_next_capacity(const int32_t current_capacity, const int32_t min_needed)
 {
    int32_t new_capacity = (current_capacity < ADT_ARY_MIN_CAPACITY) ? ADT_ARY_MIN_CAPACITY : current_capacity;
    while (new_capacity < min_needed)
@@ -206,30 +202,30 @@ static int32_t adt_ary_next_capacity(int32_t current_capacity, int32_t min_neede
    return new_capacity;
 }
 
-adt_error_t adt_ary_reserve(adt_ary_t *self, int32_t s32Len)
+adt_error_t adt_ary_reserve(adt_ary_t *self, const int32_t length)
 {
-   if ((self == NULL) || (s32Len < 0))
+   if ((self == NULL) || (length < 0))
    {
       return ADT_INVALID_ARGUMENT_ERROR;
    }
-   if (s32Len <= self->s32AllocLen)
+   if (length <= self->s32AllocLen)
    {
       return ADT_NO_ERROR;
    }
-   if (s32Len >= INT32_MAX)
+   if (length >= INT32_MAX)
    {
       return ADT_LENGTH_ERROR;
    }
 
-   void **ppAlloc = (void**) malloc(sizeof(void*) * (size_t)s32Len);
-   if (ppAlloc == NULL)
+   void ** const new_alloc = (void**) malloc(sizeof(void*) * (size_t) length);
+   if (new_alloc == NULL)
    {
       return ADT_MEM_ERROR;
    }
 
    if (self->s32CurLen > 0)
    {
-      memcpy(ppAlloc, self->pFirst, sizeof(void*) * (size_t)self->s32CurLen);
+      memcpy(new_alloc, self->pFirst, sizeof(void*) * (size_t) self->s32CurLen);
    }
 
    if (self->ppAlloc != NULL)
@@ -237,41 +233,41 @@ adt_error_t adt_ary_reserve(adt_ary_t *self, int32_t s32Len)
       free(self->ppAlloc);
    }
 
-   self->ppAlloc = ppAlloc;
-   self->pFirst = ppAlloc;
-   self->s32AllocLen = s32Len;
+   self->ppAlloc = new_alloc;
+   self->pFirst = new_alloc;
+   self->s32AllocLen = length;
    return ADT_NO_ERROR;
 }
 
 /**
- * Appends pElem to the end of the array
+ * Appends elem to the end of the array
  */
-adt_error_t adt_ary_push(adt_ary_t *self, void *pElem){
+adt_error_t adt_ary_push(adt_ary_t *self, void *elem){
    if (self != NULL) {
       if (self->s32CurLen == INT32_MAX) {
          return ADT_LENGTH_ERROR;
       }
 
-      int32_t offset = (int32_t)(self->pFirst - self->ppAlloc);
+      const int32_t offset = (int32_t)(self->pFirst - self->ppAlloc);
       if (offset + self->s32CurLen < self->s32AllocLen) {
-         self->pFirst[self->s32CurLen++] = pElem;
+         self->pFirst[self->s32CurLen++] = elem;
          return ADT_NO_ERROR;
       }
 
       if (self->s32CurLen < self->s32AllocLen) {
-         memmove(self->ppAlloc, self->pFirst, sizeof(void*) * (size_t)self->s32CurLen);
+         memmove(self->ppAlloc, self->pFirst, sizeof(void*) * (size_t) self->s32CurLen);
          self->pFirst = self->ppAlloc;
-         self->pFirst[self->s32CurLen++] = pElem;
+         self->pFirst[self->s32CurLen++] = elem;
          return ADT_NO_ERROR;
       }
 
-      int32_t new_capacity = adt_ary_next_capacity(self->s32AllocLen, self->s32CurLen + 1);
-      adt_error_t result = adt_ary_reserve(self, new_capacity);
+      const int32_t new_capacity = adt_ary_next_capacity(self->s32AllocLen, self->s32CurLen + 1);
+      const adt_error_t result = adt_ary_reserve(self, new_capacity);
       if (result != ADT_NO_ERROR) {
          return result;
       }
 
-      self->pFirst[self->s32CurLen++] = pElem;
+      self->pFirst[self->s32CurLen++] = elem;
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
@@ -281,93 +277,90 @@ adt_error_t adt_ary_push(adt_ary_t *self, void *pElem){
  * Same as adt_ary_push but skips adding if it already exists.
  * Runs in linear time.
  */
-adt_error_t adt_ary_push_unique(adt_ary_t *self, void *pElem){
+adt_error_t adt_ary_push_unique(adt_ary_t *self, void *elem){
    if (self != NULL)
    {
-      int32_t s32Index;
-      for(s32Index = 0; s32Index < self->s32CurLen; s32Index++ )
+      for(int32_t i = 0; i < self->s32CurLen; i++)
       {
-         if (self->pFirst[s32Index] == pElem){
+         if (self->pFirst[i] == elem){
             return ADT_NO_ERROR;
          }
       }
-      return adt_ary_push(self, pElem);
+      return adt_ary_push(self, elem);
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-void* adt_ary_pop(adt_ary_t *self){
-   void *pElem;
+void *adt_ary_pop(adt_ary_t *self){
    assert(self != NULL);
-   if(self->s32CurLen==0){
+   if(self->s32CurLen == 0){
       return NULL;
    }
-   pElem = self->pFirst[--self->s32CurLen];
+   void * const elem = self->pFirst[--self->s32CurLen];
    if(self->s32CurLen == 0){
-      //reallign pFirst with pAlloc when buffer becomes empty
+      //realign pFirst with ppAlloc when buffer becomes empty
       self->pFirst = self->ppAlloc;
    }
-   return pElem;
+   return elem;
 }
 
 /**
  * Removes the first element from the array
  */
-void* adt_ary_shift(adt_ary_t *self){
-   void *pElem;
+void *adt_ary_shift(adt_ary_t *self){
    assert(self != NULL);
-   if(self->s32CurLen==0){
+   if(self->s32CurLen == 0){
       return NULL;
    }
-   pElem=*(self->pFirst++); //move pFirst forward by 1
+   void * const elem = *(self->pFirst++); //move pFirst forward by 1
    self->s32CurLen--; //reduce array length by 1
    if(self->s32CurLen == 0){
-      //reallign pFirst with pAlloc when buffer becomes empty
+      //realign pFirst with ppAlloc when buffer becomes empty
       self->pFirst = self->ppAlloc;
    }
-   return pElem;
+   return elem;
 }
 
 /**
- * Appends pElem to the beginning of the array, shifting all other elements one step forward
+ * Appends elem to the beginning of the array, shifting all other elements one step forward
  */
-adt_error_t adt_ary_unshift(adt_ary_t *self, void *pElem){
-   if ( self != NULL ) {
+adt_error_t adt_ary_unshift(adt_ary_t *self, void *elem){
+   if (self != NULL) {
       if (self->s32CurLen == INT32_MAX) {
          return ADT_LENGTH_ERROR; //cannot fit any more elements into the array
       }
       if(self->pFirst > self->ppAlloc){
          //room for one more element at the beginning
-         *(--self->pFirst)=pElem;
+         *(--self->pFirst) = elem;
          self->s32CurLen++;
          return ADT_NO_ERROR;
       }
       else {
          if (self->s32CurLen < self->s32AllocLen) {
-            memmove(self->ppAlloc + 1, self->ppAlloc, sizeof(void*) * (size_t)self->s32CurLen);
-            self->ppAlloc[0] = pElem;
+            memmove(self->ppAlloc + 1, self->ppAlloc, sizeof(void*) * (size_t) self->s32CurLen);
+            self->ppAlloc[0] = elem;
             self->pFirst = self->ppAlloc;
             self->s32CurLen++;
             return ADT_NO_ERROR;
          }
 
-         int32_t new_capacity = adt_ary_next_capacity(self->s32AllocLen, self->s32CurLen + 1);
-         void **ppAlloc = (void**) malloc(sizeof(void*) * (size_t)new_capacity);
-         if (ppAlloc == NULL) {
+         const int32_t new_capacity = adt_ary_next_capacity(self->s32AllocLen, self->s32CurLen + 1);
+         void ** const new_alloc = (void**) malloc(sizeof(void*) * (size_t) new_capacity);
+         if (new_alloc == NULL) {
             return ADT_MEM_ERROR;
          }
 
-         ppAlloc[0] = pElem;
+         new_alloc[0] = elem;
          if (self->s32CurLen > 0) {
-            memcpy(ppAlloc + 1, self->pFirst, sizeof(void*) * (size_t)self->s32CurLen);
+            memcpy(new_alloc + 1, self->pFirst, sizeof(void*) * (size_t) self->s32CurLen);
          }
 
          if (self->ppAlloc != NULL) {
             free(self->ppAlloc);
          }
 
-         self->ppAlloc = ppAlloc;
-         self->pFirst = ppAlloc;
+         self->ppAlloc = new_alloc;
+         self->pFirst = new_alloc;
          self->s32AllocLen = new_capacity;
          self->s32CurLen++;
          return ADT_NO_ERROR;
@@ -378,76 +371,74 @@ adt_error_t adt_ary_unshift(adt_ary_t *self, void *pElem){
 
 
 //Utility functions
-adt_error_t adt_ary_extend(adt_ary_t *self, int32_t s32Len){
+adt_error_t adt_ary_extend(adt_ary_t *self, const int32_t length){
    if (self != NULL) {
-      void **ppAlloc;
       //check if current length is greater than requested length
-      if( self->s32CurLen>=s32Len ) return ADT_NO_ERROR;
+      if(self->s32CurLen >= length) return ADT_NO_ERROR;
 
       //check if allocated length is greater than requested length
-      if( (self->s32AllocLen>=s32Len) ){
+      if(self->s32AllocLen >= length){
          //shift array data to start of allocated array
-         memmove(self->ppAlloc,self->pFirst,((unsigned int)self->s32CurLen) * sizeof(void*));
+         memmove(self->ppAlloc, self->pFirst, ((unsigned int) self->s32CurLen) * sizeof(void*));
          self->pFirst = self->ppAlloc;
-         self->s32CurLen = s32Len;
+         self->s32CurLen = length;
       }
       else {
          //need to allocate new array data element and copy data to newly allocated memory
-         if(s32Len>= INT32_MAX){
+         if(length >= INT32_MAX){
             return ADT_LENGTH_ERROR;
          }
-         ppAlloc = (void**) malloc(ELEM_SIZE*((unsigned int)s32Len));
-         if (ppAlloc == NULL)
+         void ** const new_alloc = (void**) malloc(ELEM_SIZE * ((unsigned int) length));
+         if (new_alloc == NULL)
          {
             return ADT_MEM_ERROR;
          }
-         if(self->ppAlloc){
-            size_t numNewElems = (size_t) (s32Len - self->s32CurLen);
-            memset(ppAlloc+self->s32CurLen, 0,  numNewElems * ELEM_SIZE);
-            memcpy(ppAlloc,self->pFirst, ((unsigned int)self->s32CurLen) * ELEM_SIZE);
+         if(self->ppAlloc != NULL){
+            const size_t num_new_elems = (size_t) (length - self->s32CurLen);
+            memset(new_alloc + self->s32CurLen, 0, num_new_elems * ELEM_SIZE);
+            memcpy(new_alloc, self->pFirst, ((unsigned int) self->s32CurLen) * ELEM_SIZE);
             free(self->ppAlloc);
          }
-         self->ppAlloc = self->pFirst = ppAlloc;
-         self->s32AllocLen = self->s32CurLen = s32Len;
+         self->ppAlloc = self->pFirst = new_alloc;
+         self->s32AllocLen = self->s32CurLen = length;
       }
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_ary_fill(adt_ary_t *self, int32_t s32Len){
+adt_error_t adt_ary_fill(adt_ary_t *self, const int32_t length){
    if (self != NULL) {
-      int32_t s32Index;
-      int32_t s32CurLen = self->s32CurLen;
-      adt_error_t result;
-      if(s32CurLen >= s32Len) {
+      const int32_t cur_len = self->s32CurLen;
+      if(cur_len >= length) {
          return ADT_NO_ERROR; //increase not necessary
       }
-      result = adt_ary_extend(self,(int32_t)s32Len);
+      const adt_error_t result = adt_ary_extend(self, length);
       if (result != ADT_NO_ERROR) {
          return result;
       }
       //set pFillElem to all newly created array elements
-      for(s32Index=s32CurLen; s32Index<s32Len; s32Index++){
-         self->pFirst[s32Index]=self->pFillElem;
+      int32_t i;
+      for(i = cur_len; i < length; i++){
+         self->pFirst[i] = self->pFillElem;
       }
-      assert(self->s32CurLen>=s32Len);
-      assert(s32Index==self->s32CurLen);
+      assert(self->s32CurLen >= length);
+      assert(i == self->s32CurLen);
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
-adt_error_t adt_ary_resize(adt_ary_t *self, int32_t s32Len)
+adt_error_t adt_ary_resize(adt_ary_t *self, const int32_t length)
 {
-   if ( (self != NULL) && (s32Len >= 0) ) {
-      adt_error_t result = adt_ary_fill(self,s32Len);
+   if ( (self != NULL) && (length >= 0) ) {
+      adt_error_t result = adt_ary_fill(self, length);
       if (result != ADT_NO_ERROR) {
          return result;
       }
-      if (s32Len < self->s32CurLen) {
-         int32_t delta = self->s32CurLen-s32Len;
-         result = adt_ary_splice(self,s32Len,delta);
+      if (length < self->s32CurLen) {
+         const int32_t delta = self->s32CurLen - length;
+         result = adt_ary_splice(self, length, delta);
       }
       return result;
    }
@@ -455,62 +446,61 @@ adt_error_t adt_ary_resize(adt_ary_t *self, int32_t s32Len)
 }
 
 void adt_ary_clear(adt_ary_t *self){
-   if(self){
+   if(self != NULL){
       adt_ary_destroy(self);
    }
 }
 
 int32_t adt_ary_length(const adt_ary_t *self){
-   if(self){
+   if(self != NULL){
       return self->s32CurLen;
    }
    return -1;
 }
 
-bool adt_ary_is_empty(const adt_ary_t* self) {
-   if (self) {
-      return self->s32CurLen > 0? false : true;
+bool adt_ary_is_empty(const adt_ary_t *self) {
+   if (self != NULL) {
+      return (self->s32CurLen <= 0);
    }
    return false;
 }
 
 //Returns nonzero if the element exists
-int32_t adt_ary_exists(const adt_ary_t *self, int32_t s32Index){
+int32_t adt_ary_exists(const adt_ary_t *self, const int32_t index){
    if(self == NULL){
       return 0;
    }
-   if(s32Index<0){
-      s32Index = (-s32Index);
-      if(s32Index > (self->s32CurLen) ){
+   int32_t resolved_index = index;
+   if(resolved_index < 0){
+      resolved_index = (-resolved_index);
+      if(resolved_index > self->s32CurLen){
          //negative index outside array bounds
          return 0;
       }
       //negative index inside array bounds
-      s32Index=self->s32CurLen-s32Index;
+      resolved_index = self->s32CurLen - resolved_index;
    }
-   if(s32Index<self->s32CurLen){
+   if(resolved_index < self->s32CurLen){
       return 1;
    }
    return -1;
 }
 
-void adt_ary_create(adt_ary_t *self,void (*pDestructor)(void*)){
+void adt_ary_create(adt_ary_t *self, void (*destructor)(void*)){
    self->ppAlloc = NULL;
    self->pFirst = NULL;
    self->s32AllocLen = 0;
    self->s32CurLen = 0;
-   self->pDestructor = pDestructor;
+   self->pDestructor = destructor;
    self->pFillElem = NULL;
    self->destructorEnable = true;
 }
 
 void adt_ary_destroy(adt_ary_t *self){
-   int32_t s32i;
-
-   void **ppElem=self->pFirst;
+   void **elem = self->pFirst;
    if( (self->pDestructor != NULL) && (self->destructorEnable != false) ){
-      for(s32i=0;s32i<(int32_t) self->s32CurLen;s32i++){
-         self->pDestructor(*(ppElem++));
+      for(int32_t i = 0; i < self->s32CurLen; i++){
+         self->pDestructor(*(elem++));
       }
    }
    if(self->ppAlloc != NULL){
@@ -522,65 +512,60 @@ void adt_ary_destroy(adt_ary_t *self){
    self->s32CurLen = 0;
 }
 
-void adt_ary_set_fill_elem(adt_ary_t *self,void* pFillElem){
-   if(self){
-      self->pFillElem = pFillElem;
+void adt_ary_set_fill_elem(adt_ary_t *self, void *fill_elem){
+   if(self != NULL){
+      self->pFillElem = fill_elem;
    }
 }
-void* adt_ary_get_fill_elem(const adt_ary_t *self){
-   if(self){
+
+void *adt_ary_get_fill_elem(const adt_ary_t *self){
+   if(self != NULL){
       return self->pFillElem;
    }
    return NULL;
 }
 
 /**
- * removes s32Len items from array starting from s32Index (s32Index can be both positive or negative)
+ * removes length items from array starting from index (index can be both positive or negative)
  */
-adt_error_t adt_ary_splice(adt_ary_t *self,int32_t s32Index, int32_t s32Len){
-   if ((self != NULL) && (s32Len > 0)) {
-      int32_t s32Source;
-      int32_t s32Destination;
-      int32_t i;
-      int32_t s32ElemsRemain;
-
-
-      if(s32Index<0){
-         s32Index = (-s32Index);
-         if(s32Index > (self->s32CurLen) ){
+adt_error_t adt_ary_splice(adt_ary_t *self, const int32_t index, const int32_t length){
+   if ((self != NULL) && (length > 0)) {
+      int32_t resolved_index = index;
+      if(resolved_index < 0){
+         resolved_index = (-resolved_index);
+         if(resolved_index > self->s32CurLen){
             return ADT_INDEX_OUT_OF_BOUNDS_ERROR;
          }
-         s32Index=self->s32CurLen-s32Index;
+         resolved_index = self->s32CurLen - resolved_index;
       }
-      else if(s32Index >= self->s32CurLen){
+      else if(resolved_index >= self->s32CurLen){
          return ADT_INDEX_OUT_OF_BOUNDS_ERROR;
       }
 
-      s32Destination = s32Index;
-      s32Source = s32Index + s32Len;
+      const int32_t destination = resolved_index;
+      const int32_t source = resolved_index + length;
 
-      if (s32Source > self->s32CurLen) {
-         return ADT_LENGTH_ERROR; //s32Len is too large
+      if (source > self->s32CurLen) {
+         return ADT_LENGTH_ERROR; //length is too large
       }
 
       //call destructor on elements about to be removed
       if( (self->destructorEnable != false) && (self->pDestructor != NULL) ){
-         for (i=0;i<s32Len; i++) {
-            self->pDestructor(self->pFirst[s32Destination+i]);
+         for (int32_t i = 0; i < length; i++) {
+            self->pDestructor(self->pFirst[destination + i]);
          }
       }
-      s32ElemsRemain = self->s32CurLen - s32Source;
-      if (s32ElemsRemain > 0) {
-         memmove(&self->pFirst[s32Destination], &self->pFirst[s32Source], sizeof(void*) * (size_t)s32ElemsRemain);
+      const int32_t elems_remain = self->s32CurLen - source;
+      if (elems_remain > 0) {
+         memmove(&self->pFirst[destination], &self->pFirst[source], sizeof(void*) * (size_t) elems_remain);
       }
-      self->s32CurLen-=s32Len;
+      self->s32CurLen -= length;
       if (self->s32CurLen == 0) {
          self->pFirst = self->ppAlloc;
       }
       return ADT_NO_ERROR;
    }
    return ADT_INVALID_ARGUMENT_ERROR;
-
 }
 
 /**
@@ -588,7 +573,7 @@ adt_error_t adt_ary_splice(adt_ary_t *self,int32_t s32Index, int32_t s32Len){
  * If reverse is true it will be sorted in descending order, otherwise it will
  * be sorted in ascending order
  */
-adt_error_t adt_ary_sort(adt_ary_t *self, adt_vlt_func_t *key, bool reverse)
+adt_error_t adt_ary_sort(adt_ary_t *self, adt_vlt_func_t *key, const bool reverse)
 {
    if ( (self == NULL) || (key == NULL) )
    {
@@ -627,17 +612,16 @@ int adt_u32_vlt(const void *a, const void *b)
 }
 
 /**
- * Returns the array index of the element pElem. In the event that pElem is not in the array the function returns -1
+ * Returns the array index of the element elem. In the event that elem is not in the array the function returns -1
  */
-int32_t adt_ary_index_of(adt_ary_t *self, void *pElem)
+int32_t adt_ary_index_of(const adt_ary_t *self, const void *elem)
 {
    if (self != NULL)
    {
-      int32_t s32Index;
-      for(s32Index = 0; s32Index < self->s32CurLen; s32Index++ )
+      for(int32_t i = 0; i < self->s32CurLen; i++)
       {
-         if (self->pFirst[s32Index] == pElem) {
-            return s32Index;
+         if (self->pFirst[i] == elem) {
+            return i;
          }
       }
    }
@@ -652,14 +636,14 @@ int32_t adt_ary_index_of(adt_ary_t *self, void *pElem)
 
 static void adt_ary_swap(void **a, void **b)
 {
-   void *tmp = *a;
+   void * const tmp = *a;
    *a = *b;
    *b = tmp;
 }
 
-static bool adt_ary_elem_less(const void *a, const void *b, adt_vlt_func_t *key, bool reverse, adt_error_t *err)
+static bool adt_ary_elem_less(const void *a, const void *b, adt_vlt_func_t *key, const bool reverse, adt_error_t *err)
 {
-   int res = reverse ? key(b, a) : key(a, b);
+   const int res = reverse ? key(b, a) : key(a, b);
    if (res < 0)
    {
       *err = ADT_OBJECT_COMPARE_ERROR;
@@ -668,16 +652,16 @@ static bool adt_ary_elem_less(const void *a, const void *b, adt_vlt_func_t *key,
    return (res > 0);
 }
 
-static adt_error_t adt_ary_insertion_sort_range(void **elems, int32_t start, int32_t end, adt_vlt_func_t *key, bool reverse)
+static adt_error_t adt_ary_insertion_sort_range(void **elems, const int32_t start, const int32_t end, adt_vlt_func_t *key, const bool reverse)
 {
    adt_error_t err = ADT_NO_ERROR;
    for (int32_t i = start + 1; i <= end; i++)
    {
-      void *val = elems[i];
+      void * const val = elems[i];
       int32_t j = i - 1;
       while (j >= start)
       {
-         bool less = adt_ary_elem_less(val, elems[j], key, reverse, &err);
+         const bool less = adt_ary_elem_less(val, elems[j], key, reverse, &err);
          if (err != ADT_NO_ERROR)
          {
             return err;
@@ -694,7 +678,7 @@ static adt_error_t adt_ary_insertion_sort_range(void **elems, int32_t start, int
    return ADT_NO_ERROR;
 }
 
-static adt_error_t adt_ary_sift_down(void **elems, int32_t start, int32_t count, int32_t root, adt_vlt_func_t *key, bool reverse)
+static adt_error_t adt_ary_sift_down(void **elems, const int32_t start, const int32_t count, int32_t root, adt_vlt_func_t *key, const bool reverse)
 {
    adt_error_t err = ADT_NO_ERROR;
    while ((2 * root + 1) < count)
@@ -702,7 +686,7 @@ static adt_error_t adt_ary_sift_down(void **elems, int32_t start, int32_t count,
       int32_t child = 2 * root + 1;
       if (child + 1 < count)
       {
-         bool child_less = adt_ary_elem_less(elems[start + child], elems[start + child + 1], key, reverse, &err);
+         const bool child_less = adt_ary_elem_less(elems[start + child], elems[start + child + 1], key, reverse, &err);
          if (err != ADT_NO_ERROR)
          {
             return err;
@@ -712,7 +696,7 @@ static adt_error_t adt_ary_sift_down(void **elems, int32_t start, int32_t count,
             child++;
          }
       }
-      bool root_less = adt_ary_elem_less(elems[start + root], elems[start + child], key, reverse, &err);
+      const bool root_less = adt_ary_elem_less(elems[start + root], elems[start + child], key, reverse, &err);
       if (err != ADT_NO_ERROR)
       {
          return err;
@@ -730,9 +714,9 @@ static adt_error_t adt_ary_sift_down(void **elems, int32_t start, int32_t count,
    return ADT_NO_ERROR;
 }
 
-static adt_error_t adt_ary_heapsort_range(void **elems, int32_t start, int32_t end, adt_vlt_func_t *key, bool reverse)
+static adt_error_t adt_ary_heapsort_range(void **elems, const int32_t start, const int32_t end, adt_vlt_func_t *key, const bool reverse)
 {
-   int32_t count = end - start + 1;
+   const int32_t count = end - start + 1;
    adt_error_t err = ADT_NO_ERROR;
 
    for (int32_t i = (count / 2) - 1; i >= 0; i--)
@@ -756,7 +740,7 @@ static adt_error_t adt_ary_heapsort_range(void **elems, int32_t start, int32_t e
    return ADT_NO_ERROR;
 }
 
-static adt_error_t adt_ary_median_of_three(void **elems, int32_t a, int32_t b, int32_t c, adt_vlt_func_t *key, bool reverse)
+static adt_error_t adt_ary_median_of_three(void **elems, const int32_t a, const int32_t b, const int32_t c, adt_vlt_func_t *key, const bool reverse)
 {
    adt_error_t err = ADT_NO_ERROR;
    bool less;
@@ -776,10 +760,10 @@ static adt_error_t adt_ary_median_of_three(void **elems, int32_t a, int32_t b, i
    return ADT_NO_ERROR;
 }
 
-static adt_error_t adt_ary_partition(void **elems, int32_t low, int32_t high, int32_t *pivot_idx, adt_vlt_func_t *key, bool reverse)
+static adt_error_t adt_ary_partition(void **elems, const int32_t low, const int32_t high, int32_t *pivot_idx, adt_vlt_func_t *key, const bool reverse)
 {
    adt_error_t err = ADT_NO_ERROR;
-   int32_t mid = low + (high - low) / 2;
+   const int32_t mid = low + (high - low) / 2;
 
    err = adt_ary_median_of_three(elems, low, mid, high, key, reverse);
    if (err != ADT_NO_ERROR)
@@ -787,7 +771,7 @@ static adt_error_t adt_ary_partition(void **elems, int32_t low, int32_t high, in
       return err;
    }
 
-   void *pivot = elems[mid];
+   const void * const pivot = elems[mid];
    int32_t i = low - 1;
    int32_t j = high + 1;
 
@@ -821,7 +805,7 @@ static adt_error_t adt_ary_partition(void **elems, int32_t low, int32_t high, in
    }
 }
 
-static adt_error_t adt_ary_introsort(void **elems, int32_t low, int32_t high, int32_t depth_limit, adt_vlt_func_t *key, bool reverse)
+static adt_error_t adt_ary_introsort(void **elems, int32_t low, int32_t high, int32_t depth_limit, adt_vlt_func_t *key, const bool reverse)
 {
    while ((high - low + 1) > ADT_SORT_THRESHOLD)
    {

@@ -93,38 +93,38 @@ Add snake_case function definitions and retain camelCase aliases for backward co
 
 ---
 
-## 7. Const Correctness & Code Hardening
+## 7. Const Correctness & Code Hardening (Completed)
 
 Follow the pattern established in `adt_streambuffer` to explicitly qualify parameters and local variables as `const` unless they are mutated during execution.
 
-- [ ] **Audit all public function prototypes across `include/*.h`**:
+- [x] **Audit all public function prototypes across `include/*.h`**:
   - Pass-by-value scalar parameters that are read-only should be declared `const` (e.g., `const uint32_t size`, `const int c`, `const uint8_t index`).
   - Read-only container inspection functions should take `const T *self`.
   - Pointers to input buffers should be pointer-to-const (e.g., `const uint8_t *data`).
-- [ ] **Audit implementations and local variables across `src/*.c`**:
+- [x] **Audit implementations and local variables across `src/*.c`**:
   - Declare local variables as `const` where their values do not change after initialization.
   - Const-qualify local pointers where the pointer itself is not reassigned (`T * const ptr` or `const T * const ptr`).
   - Containers to audit:
-    - [ ] `adt_ary.h` / `adt_ary.c`
+    - [x] `adt_ary.h` / `adt_ary.c`
     - [x] `adt_bytearray.h` / `adt_bytearray.c`
     - [x] `adt_bytes.h` / `adt_bytes.c`
     - [x] `adt_error.h` / `adt_error.c`
-    - [ ] `adt_hash.h` / `adt_hash.c`
+    - [x] `adt_hash.h` / `adt_hash.c`
     - [x] `adt_heap.h` / `adt_heap.c`
     - [x] `adt_list.h` / `adt_list.c`
     - [x] `adt_map.h` / `adt_map.c`
     - [x] `adt_ringbuf.h` / `adt_ringbuf.c`
     - [x] `adt_set.h` / `adt_set.c`
     - [x] `adt_stack.h` / `adt_stack.c`
-    - [ ] `adt_str.h` / `adt_str.c`
+    - [x] `adt_str.h` / `adt_str.c`
 
 ---
 
-## 8. Parameter Naming Normalization (snake_case without Hungarian Notation)
+## 8. Parameter Naming Normalization (snake_case without Hungarian Notation) (Completed)
 
 Normalize parameter names across all headers and source files to modern, idiomatic `snake_case`, eliminating legacy Hungarian notation prefixes (`u8`, `u16`, `u32`, `s32`, `p`, `pp`).
 
-- [ ] **Remove Hungarian notation prefixes from parameters**:
+- [x] **Remove Hungarian notation prefixes from parameters**:
   - `pItem` / `pVal` -> `item` / `val` / `value`
   - `pData` / `pBuffer` -> `data` / `buffer`
   - `pBegin` / `pEnd` -> `begin` / `end`
@@ -132,20 +132,20 @@ Normalize parameter names across all headers and source files to modern, idiomat
   - `u32Size` / `u32Length` / `dataLen` / `newLen` -> `size` / `length` / `num_bytes`
   - `u32Index` / `s32Index` -> `index`
   - `pDestructor` / `pComparator` -> `destructor` / `comparator`
-- [ ] **Normalize camelCase parameter names to snake_case**:
+- [x] **Normalize camelCase parameter names to snake_case**:
   - Examples: `defaultSlabSize` -> `default_slab_size`, `growthFactor` -> `growth_factor`, `maxBufLen` -> `max_buf_len`.
-- [ ] **Containers to audit**:
-  - [ ] `adt_ary.h` / `adt_ary.c`
+- [x] **Containers to audit**:
+  - [x] `adt_ary.h` / `adt_ary.c`
   - [x] `adt_bytearray.h` / `adt_bytearray.c`
   - [x] `adt_bytes.h` / `adt_bytes.c`
-  - [ ] `adt_hash.h` / `adt_hash.c`
+  - [x] `adt_hash.h` / `adt_hash.c`
   - [x] `adt_heap.h` / `adt_heap.c`
   - [x] `adt_list.h` / `adt_list.c`
   - [x] `adt_map.h` / `adt_map.c`
   - [x] `adt_ringbuf.h` / `adt_ringbuf.c`
   - [x] `adt_set.h` / `adt_set.c`
   - [x] `adt_stack.h` / `adt_stack.c`
-  - [ ] `adt_str.h` / `adt_str.c`
+  - [x] `adt_str.h` / `adt_str.c`
 
 ---
 

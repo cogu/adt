@@ -72,7 +72,7 @@ adt_str_t *adt_str_new(void);
  * \param other Pointer to string to clone.
  * \return Pointer to newly allocated duplicate string, or NULL on failure.
  */
-adt_str_t *adt_str_clone(const adt_str_t* other);
+adt_str_t *adt_str_clone(const adt_str_t *other);
 
 /**
  * \brief Creates a new string by concatenating two strings.
@@ -84,21 +84,21 @@ adt_str_t *adt_str_clone(const adt_str_t* other);
 adt_str_t *adt_str_concat(const adt_str_t *lhs, const adt_str_t *rhs);
 
 /**
- * \brief Allocates a new string from a byte pointer range [pBegin, pEnd).
+ * \brief Allocates a new string from a byte pointer range [begin, end).
  *
- * \param pBegin Pointer to beginning of byte range.
- * \param pEnd Pointer to end of byte range.
+ * \param begin Pointer to beginning of byte range.
+ * \param end Pointer to end of byte range.
  * \return Pointer to newly allocated string, or NULL on failure.
  */
-adt_str_t *adt_str_new_bstr(const uint8_t *pBegin, const uint8_t *pEnd);
+adt_str_t *adt_str_new_bstr(const uint8_t *begin, const uint8_t *end);
 
 /**
  * \brief Allocates a new string initialized from a null-terminated C string.
  *
- * \param other Source null-terminated C string.
+ * \param cstr Source null-terminated C string.
  * \return Pointer to newly allocated string, or NULL on failure.
  */
-adt_str_t *adt_str_new_cstr(const char * other);
+adt_str_t *adt_str_new_cstr(const char *cstr);
 
 /**
  * \brief Allocates a new string initialized from a byte array's contents.
@@ -106,7 +106,7 @@ adt_str_t *adt_str_new_cstr(const char * other);
  * \param bytearray Source byte array.
  * \return Pointer to newly allocated string, or NULL on failure.
  */
-adt_str_t *adt_str_new_bytearray(adt_bytearray_t *bytearray);
+adt_str_t *adt_str_new_bytearray(const adt_bytearray_t *bytearray);
 
 /**
  * \brief Allocates a new empty string configured for UTF-8 encoding.
@@ -150,17 +150,17 @@ void adt_str_vdelete(void *arg);
  * \param other Pointer to source string.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_set(adt_str_t *self, const adt_str_t* other);
+adt_error_t adt_str_set(adt_str_t *self, const adt_str_t *other);
 
 /**
- * \brief Overwrites this string with data from a byte range [pBegin, pEnd).
+ * \brief Overwrites this string with data from a byte range [begin, end).
  *
  * \param self Pointer to target string.
- * \param pBegin Pointer to start of range.
- * \param pEnd Pointer to end of range.
+ * \param begin Pointer to start of range.
+ * \param end Pointer to end of range.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_set_bstr(adt_str_t *self, const uint8_t *pBegin, const uint8_t *pEnd);
+adt_error_t adt_str_set_bstr(adt_str_t *self, const uint8_t *begin, const uint8_t *end);
 
 /**
  * \brief Overwrites this string with contents from a null-terminated C string.
@@ -178,17 +178,17 @@ adt_error_t adt_str_set_cstr(adt_str_t *self, const char *cstr);
  * \param other Pointer to string to append.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_append(adt_str_t *self, const adt_str_t* other);
+adt_error_t adt_str_append(adt_str_t *self, const adt_str_t *other);
 
 /**
  * \brief Appends a byte range to the end of this string.
  *
  * \param self Pointer to target string.
- * \param pBegin Pointer to start of range.
- * \param pEnd Pointer to end of range.
+ * \param begin Pointer to start of range.
+ * \param end Pointer to end of range.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_append_bstr(adt_str_t *self, const uint8_t *pBegin, const uint8_t *pEnd);
+adt_error_t adt_str_append_bstr(adt_str_t *self, const uint8_t *begin, const uint8_t *end);
 
 /**
  * \brief Appends a null-terminated C string to the end of this string.
@@ -205,16 +205,16 @@ adt_error_t adt_str_append_cstr(adt_str_t *self, const char *cstr);
  * \param self Pointer to target string.
  * \param other Pointer to string to prepend.
  */
-void adt_str_prepend(adt_str_t *self, const adt_str_t* other);
+void adt_str_prepend(adt_str_t *self, const adt_str_t *other);
 
 /**
  * \brief Prepends a byte range to the beginning of this string.
  *
  * \param self Pointer to target string.
- * \param pBegin Pointer to start of range.
- * \param pEnd Pointer to end of range.
+ * \param begin Pointer to start of range.
+ * \param end Pointer to end of range.
  */
-void adt_str_prepend_bstr(adt_str_t *self, const uint8_t *pBegin, const uint8_t *pEnd);
+void adt_str_prepend_bstr(adt_str_t *self, const uint8_t *begin, const uint8_t *end);
 
 /**
  * \brief Prepends a null-terminated C string to the beginning of this string.
@@ -251,7 +251,7 @@ adt_error_t adt_str_push(adt_str_t *self, const int c);
  * \param code_point Unicode scalar value to encode and append.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_push_code_point(adt_str_t *self, uint32_t code_point);
+adt_error_t adt_str_push_code_point(adt_str_t *self, const uint32_t code_point);
 
 /**
  * \brief Removes and returns the last character or byte from the string.
@@ -278,17 +278,17 @@ int adt_str_char_at(adt_str_t *self, const int index);
  * \param self Pointer to the string.
  * \return Null-terminated C string pointer, or NULL if self is NULL.
  */
-const char* adt_str_cstr(adt_str_t *self);
+const char *adt_str_cstr(adt_str_t *self);
 
 /**
  * \brief Retrieves pointers to the beginning and end of the string buffer.
  *
  * \param self Pointer to the string.
- * \param ppBegin Pointer to receive address of first character.
- * \param ppEnd Pointer to receive address one past the last character.
+ * \param begin Pointer to receive address of first character.
+ * \param end Pointer to receive address one past the last character.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_bstr(adt_str_t *self, const char **ppBegin, const char **ppEnd);
+adt_error_t adt_str_bstr(adt_str_t *self, const char **begin, const char **end);
 
 /**
  * \brief Creates a new heap-allocated mutable adt_bytearray_t copy of the string contents.
@@ -296,7 +296,7 @@ adt_error_t adt_str_bstr(adt_str_t *self, const char **ppBegin, const char **ppE
  * \param self Pointer to the string.
  * \return Pointer to newly allocated adt_bytearray_t, or NULL on failure.
  */
-adt_bytearray_t *adt_str_bytearray(adt_str_t *self);
+adt_bytearray_t *adt_str_bytearray(const adt_str_t *self);
 
 /**
  * \brief Creates a new heap-allocated immutable adt_bytes_t copy of the string contents.
@@ -304,7 +304,7 @@ adt_bytearray_t *adt_str_bytearray(adt_str_t *self);
  * \param self Pointer to the string.
  * \return Pointer to newly allocated adt_bytes_t, or NULL on failure.
  */
-struct adt_bytes_tag *adt_str_bytes(adt_str_t *self);
+struct adt_bytes_tag *adt_str_bytes(const adt_str_t *self);
 
 /**
  * \brief Returns direct pointer to internal raw buffer.
@@ -312,7 +312,7 @@ struct adt_bytes_tag *adt_str_bytes(adt_str_t *self);
  * \param self Pointer to the string.
  * \return Pointer to buffer bytes, or NULL if empty or self is NULL.
  */
-uint8_t* adt_str_data(adt_str_t const* self);
+uint8_t *adt_str_data(const adt_str_t *self);
 
 /* utility */
 
@@ -338,7 +338,7 @@ adt_str_encoding_t adt_str_get_encoding(const adt_str_t *self);
  * \param self Pointer to the string.
  * \return true if length is 0 or self is NULL, false otherwise.
  */
-bool adt_str_is_empty(const adt_str_t* self);
+bool adt_str_is_empty(const adt_str_t *self);
 
 /**
  * \brief Returns the number of characters / codepoints in the string according to its encoding.
@@ -357,13 +357,13 @@ int32_t adt_str_length(const adt_str_t *self);
 int32_t adt_str_size(const adt_str_t *self);
 
 /**
- * \brief Ensures allocated capacity is at least s32NewLen bytes.
+ * \brief Ensures allocated capacity is at least new_len bytes.
  *
  * \param self Pointer to the string.
- * \param s32NewLen Minimum required capacity in bytes.
+ * \param new_len Minimum required capacity in bytes.
  * \return ADT_NO_ERROR on success, or an error code on failure.
  */
-adt_error_t adt_str_reserve(adt_str_t *self, int32_t s32NewLen);
+adt_error_t adt_str_reserve(adt_str_t *self, const int32_t new_len);
 
 /**
  * \brief Resets string length to 0 without freeing the allocated buffer.
@@ -387,17 +387,17 @@ adt_error_t adt_str_get_last_error(const adt_str_t *self);
  * \param other Pointer to second string.
  * \return true if byte contents and size match, false otherwise.
  */
-bool adt_str_equal(const adt_str_t *self, const adt_str_t* other);
+bool adt_str_equal(const adt_str_t *self, const adt_str_t *other);
 
 /**
- * \brief Compares string content with a byte range [pBegin, pEnd).
+ * \brief Compares string content with a byte range [begin, end).
  *
  * \param self Pointer to string.
- * \param pBegin Pointer to start of range.
- * \param pEnd Pointer to end of range.
+ * \param begin Pointer to start of range.
+ * \param end Pointer to end of range.
  * \return true if content matches range, false otherwise.
  */
-bool adt_str_equal_bstr(const adt_str_t *self, const char *pBegin, const char *pEnd);
+bool adt_str_equal_bstr(const adt_str_t *self, const char *begin, const char *end);
 
 /**
  * \brief Compares string content with a null-terminated C string.
@@ -438,9 +438,9 @@ int adt_str_vlt(const void *a, const void *b);
 #define adt_str_getEncoding adt_str_get_encoding
 
 #ifdef UNIT_TEST
-adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *strBuf, int32_t maxBufLen, int32_t *strLen);
-int32_t adt_utf8_readCodePoint(const uint8_t *strBuf, int32_t bufLen, int *codePoint);
-void adt_str_test_fail_next_alloc(bool enable);
+adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *str_buf, const int32_t max_buf_len, int32_t *str_size);
+int32_t adt_utf8_readCodePoint(const uint8_t *str_buf, const int32_t buf_len, int *code_point);
+void adt_str_test_fail_next_alloc(const bool enable);
 #endif
 
 #ifdef __cplusplus

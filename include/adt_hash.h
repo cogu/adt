@@ -119,10 +119,10 @@ typedef struct adt_hash_tag{
 /**
  * \brief Allocates and initializes a new hash table on the heap.
  *
- * \param pDestructor Optional element destructor callback for value cleanup, or NULL.
+ * \param destructor Optional element destructor callback for value cleanup, or NULL.
  * \return Pointer to newly allocated hash table, or NULL on failure.
  */
-adt_hash_t* adt_hash_new(void (*pDestructor)(void*));
+adt_hash_t *adt_hash_new(void (*destructor)(void*));
 
 /**
  * \brief Destroys all stored values using the configured destructor, frees table nodes, and frees self.
@@ -144,9 +144,9 @@ void adt_hash_vdelete(void *arg);
  * \brief Initializes a hash table instance in place (stack or embedded allocation).
  *
  * \param self Pointer to an existing adt_hash_t instance.
- * \param pDestructor Optional element destructor callback for value cleanup, or NULL.
+ * \param destructor Optional element destructor callback for value cleanup, or NULL.
  */
-void adt_hash_create(adt_hash_t *self, void (*pDestructor)(void*));
+void adt_hash_create(adt_hash_t *self, void (*destructor)(void*));
 
 /**
  * \brief Destroys all stored values using the configured destructor and frees internal nodes. Does not free self.
@@ -169,10 +169,10 @@ void adt_hash_clear(adt_hash_t *self);
  * \brief Inserts or updates a key-value pair in the hash table.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key.
- * \param pVal Pointer to value to associate with key.
+ * \param key Null-terminated string key.
+ * \param val Pointer to value to associate with key.
  */
-void adt_hash_set(adt_hash_t *self, const char *pKey,  void *pVal);
+void adt_hash_set(adt_hash_t *self, const char *key, void *val);
 
 /**
  * \brief Inserts a key-value pair only if the key is not already present in the hash table.
@@ -180,47 +180,47 @@ void adt_hash_set(adt_hash_t *self, const char *pKey,  void *pVal);
  * If the key already exists, the table is not modified and false is returned.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key.
- * \param pVal Pointer to value to associate with key.
+ * \param key Null-terminated string key.
+ * \param val Pointer to value to associate with key.
  * \return true if the key was inserted, false if the key already exists or arguments are invalid.
  */
-bool adt_hash_insert(adt_hash_t *self, const char *pKey, void *pVal);
+bool adt_hash_insert(adt_hash_t *self, const char *key, void *val);
 
 /**
  * \brief Retrieves a pointer to the value slot for the specified key.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key to look up.
+ * \param key Null-terminated string key to look up.
  * \return Pointer to value pointer (void**), or NULL if key is not found.
  */
-void** adt_hash_get(const adt_hash_t *self, const char *pKey);
+void **adt_hash_get(const adt_hash_t *self, const char *key);
 
 /**
  * \brief Retrieves the stored value pointer for the specified key directly.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key to look up.
+ * \param key Null-terminated string key to look up.
  * \return Stored value pointer (void*), or NULL if key is not found.
  */
-void* adt_hash_value(const adt_hash_t *self, const char *pKey);
+void *adt_hash_value(const adt_hash_t *self, const char *key);
 
 /**
  * \brief Removes the key-value pair from the hash table without invoking the element destructor.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key to remove.
+ * \param key Null-terminated string key to remove.
  * \return The removed value pointer (void*), or NULL if key was not found.
  */
-void* adt_hash_remove(adt_hash_t *self, const char *pKey);
+void *adt_hash_remove(adt_hash_t *self, const char *key);
 
 /**
  * \brief Removes the key-value pair from the hash table and invokes the element destructor on the value.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key to remove.
+ * \param key Null-terminated string key to remove.
  * \return true if the key was found and erased, false otherwise.
  */
-bool adt_hash_erase(adt_hash_t *self, const char *pKey);
+bool adt_hash_erase(adt_hash_t *self, const char *key);
 
 /**
  * \brief Initializes or resets the hash table iterator to the beginning.
@@ -233,10 +233,10 @@ void   adt_hash_iter_init(adt_hash_t *self);
  * \brief Advances the iterator and retrieves the next key-value pair.
  *
  * \param self Pointer to the hash table.
- * \param ppKey Optional pointer to receive the current key string (can be NULL).
+ * \param key_out Optional pointer to receive the current key string (can be NULL).
  * \return Pointer to the value pointer (void**), or NULL when iteration ends.
  */
-void** adt_hash_iter_next(adt_hash_t *self, const char **ppKey);
+void **adt_hash_iter_next(adt_hash_t *self, const char **key_out);
 
 /**
  * \brief Iterates over all key-value pairs in the hash table, calling the callback for each pair.
@@ -272,10 +272,10 @@ bool adt_hash_is_empty(const adt_hash_t *self);
  * \brief Checks whether a key exists in the hash table.
  *
  * \param self Pointer to the hash table.
- * \param pKey Null-terminated string key to check.
+ * \param key Null-terminated string key to check.
  * \return true if key exists, false otherwise.
  */
-bool adt_hash_exists(const adt_hash_t *self, const char *pKey);
+bool adt_hash_exists(const adt_hash_t *self, const char *key);
 
 /**
  * \brief Collects weak references to all string keys into the provided array.
@@ -286,10 +286,10 @@ bool adt_hash_exists(const adt_hash_t *self, const char *pKey);
  * an active destructor is an error.
  *
  * \param self Pointer to the hash table.
- * \param pArray Destination array (must have no destructor enabled).
+ * \param array Destination array (must have no destructor enabled).
  * \return Number of keys copied (>= 0), or -1 on error.
  */
-int32_t adt_hash_keys(adt_hash_t *self, adt_ary_t* pArray);
+int32_t adt_hash_keys(adt_hash_t *self, adt_ary_t *array);
 
 /**
  * \brief Collects weak references to all value pointers into the provided array.
@@ -300,10 +300,10 @@ int32_t adt_hash_keys(adt_hash_t *self, adt_ary_t* pArray);
  * an active destructor is an error.
  *
  * \param self Pointer to the hash table.
- * \param pArray Destination array (must have no destructor enabled).
+ * \param array Destination array (must have no destructor enabled).
  * \return Number of values copied (>= 0), or -1 on error.
  */
-int32_t adt_hash_values(adt_hash_t *self, adt_ary_t* pArray);
+int32_t adt_hash_values(adt_hash_t *self, adt_ary_t *array);
 
 /**
  * \brief Returns the most recent error recorded on this hash table.
