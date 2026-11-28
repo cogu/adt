@@ -282,6 +282,15 @@ adt_error_t adt_bytearray_push(adt_bytearray_t *self, uint8_t value)
    return ADT_INVALID_ARGUMENT_ERROR;
 }
 
+int adt_bytearray_pop(adt_bytearray_t *self)
+{
+   if ((self != NULL) && (self->u32CurLen > 0u) && (self->pData != NULL))
+   {
+      return (int) self->pData[--self->u32CurLen];
+   }
+   return -1;
+}
+
 uint8_t *adt_bytearray_data(const adt_bytearray_t *self){
    if(self != NULL){
       return self->pData;
@@ -305,6 +314,11 @@ uint32_t adt_bytearray_length(const adt_bytearray_t *self){
    return 0;
 }
 
+bool adt_bytearray_is_empty(const adt_bytearray_t *self)
+{
+   return (self == NULL) || (self->u32CurLen == 0u);
+}
+
 void adt_bytearray_clear(adt_bytearray_t *self){
    if(self != NULL){
       self->u32CurLen = 0;
@@ -324,7 +338,7 @@ bool adt_bytearray_equals(const adt_bytearray_t *lhs, const adt_bytearray_t *rhs
       rightLen = adt_bytearray_length(rhs);
       if (leftLen == rightLen)
       {
-         if (leftLen == true)
+         if (leftLen == 0u)
          {
             return true;
          }

@@ -54,6 +54,8 @@ Inspection & Data Access
 
 .. doxygenfunction:: adt_bytes_length
 
+.. doxygenfunction:: adt_bytes_is_empty
+
 .. doxygenfunction:: adt_bytes_const_data
 
 Conversion
@@ -65,3 +67,5 @@ Comparison
 ----------
 
 .. doxygenfunction:: adt_bytes_equals
+
+.. doxygenfunction:: adt_bytes_data_equals

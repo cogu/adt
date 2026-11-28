@@ -203,6 +203,28 @@ void test_adt_stack_vdelete(CuTest* tc)
    adt_stack_delete(outer);
 }
 
+void test_adt_stack_is_empty(CuTest* tc)
+{
+   CuAssertTrue(tc, adt_stack_is_empty(NULL));
+
+   adt_stack_t *pStack = adt_stack_new(NULL);
+   CuAssertPtrNotNull(tc, pStack);
+   CuAssertTrue(tc, adt_stack_is_empty(pStack));
+
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_stack_push(pStack, (void*) 1));
+   CuAssertTrue(tc, !adt_stack_is_empty(pStack));
+
+   CuAssertPtrEquals(tc, (void*) 1, adt_stack_pop(pStack));
+   CuAssertTrue(tc, adt_stack_is_empty(pStack));
+
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_stack_push(pStack, (void*) 2));
+   CuAssertTrue(tc, !adt_stack_is_empty(pStack));
+   adt_stack_clear(pStack);
+   CuAssertTrue(tc, adt_stack_is_empty(pStack));
+
+   adt_stack_delete(pStack);
+}
+
 CuSuite* testsuite_adt_stack(void)
 {
    CuSuite* suite = CuSuiteNew();
@@ -215,6 +237,7 @@ CuSuite* testsuite_adt_stack(void)
    SUITE_ADD_TEST(suite, test_adt_stack_resize);
    SUITE_ADD_TEST(suite, test_adt_stack_errors);
    SUITE_ADD_TEST(suite, test_adt_stack_vdelete);
+   SUITE_ADD_TEST(suite, test_adt_stack_is_empty);
 
    return suite;
 }

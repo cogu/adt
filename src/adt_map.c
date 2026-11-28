@@ -198,6 +198,10 @@ uint32_t adt_u16Map_size(const adt_u16Map_t *self){
    return 0;
 }
 
+bool adt_u16Map_is_empty(const adt_u16Map_t *self){
+   return (self == NULL) || (self->num_elem == 0u);
+}
+
 adt_u16MapElem_t* adt_u16Map_iter_init(adt_u16Map_t *self, adt_u16MapElem_t *pElem){
    if(self->pBegin < self->pEnd){
       if( (pElem >= self->pBegin) && (pElem < self->pEnd) ){

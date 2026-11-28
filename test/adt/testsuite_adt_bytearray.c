@@ -43,6 +43,8 @@ static void test_adt_bytearray_bytearray_clone(CuTest* tc);
 static void test_adt_bytearray_trim_left(CuTest* tc);
 static void test_adt_bytearray_trim_left_bounds(CuTest* tc);
 static void test_adt_bytearray_vdelete(CuTest* tc);
+static void test_adt_bytearray_is_empty(CuTest* tc);
+static void test_adt_bytearray_pop(CuTest* tc);
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -69,6 +71,8 @@ CuSuite* testsuite_adt_bytearray(void)
    SUITE_ADD_TEST(suite, test_adt_bytearray_trim_left);
    SUITE_ADD_TEST(suite, test_adt_bytearray_trim_left_bounds);
    SUITE_ADD_TEST(suite, test_adt_bytearray_vdelete);
+   SUITE_ADD_TEST(suite, test_adt_bytearray_is_empty);
+   SUITE_ADD_TEST(suite, test_adt_bytearray_pop);
 
    return suite;
 }
@@ -143,6 +147,16 @@ static void test_adt_bytearray_equals(CuTest* tc)
    adt_bytearray_delete(pArray2);
    adt_bytearray_delete(pArray3);
    adt_bytearray_delete(pArray4);
+
+   // Empty and single-byte comparisons
+   adt_bytearray_t *empty1 = adt_bytearray_new();
+   adt_bytearray_t *empty2 = adt_bytearray_new();
+   CuAssertTrue(tc, adt_bytearray_equals(empty1, empty2));
+   adt_bytearray_push(empty1, 0x01);
+   adt_bytearray_push(empty2, 0x02);
+   CuAssertTrue(tc, !adt_bytearray_equals(empty1, empty2));
+   adt_bytearray_delete(empty1);
+   adt_bytearray_delete(empty2);
 }
 
 static void test_adt_bytearray_geometric_growth(CuTest* tc)
@@ -314,5 +328,47 @@ static void test_adt_bytearray_vdelete(CuTest* tc)
 
    // adt_ary_delete will invoke adt_bytearray_vdelete on inner1 and inner2
    adt_ary_delete(outer);
+}
+
+static void test_adt_bytearray_is_empty(CuTest* tc)
+{
+   CuAssertTrue(tc, adt_bytearray_is_empty(NULL));
+
+   adt_bytearray_t *array = adt_bytearray_new();
+   CuAssertPtrNotNull(tc, array);
+   CuAssertTrue(tc, adt_bytearray_is_empty(array));
+
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_bytearray_push(array, 0x55));
+   CuAssertTrue(tc, !adt_bytearray_is_empty(array));
+
+   adt_bytearray_clear(array);
+   CuAssertTrue(tc, adt_bytearray_is_empty(array));
+
+   adt_bytearray_delete(array);
+}
+
+static void test_adt_bytearray_pop(CuTest* tc)
+{
+   CuAssertIntEquals(tc, -1, adt_bytearray_pop(NULL));
+
+   adt_bytearray_t *array = adt_bytearray_new();
+   CuAssertPtrNotNull(tc, array);
+   CuAssertIntEquals(tc, -1, adt_bytearray_pop(array));
+
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_bytearray_push(array, 0x00));
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_bytearray_push(array, 0x7F));
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_bytearray_push(array, 0xFF));
+   CuAssertUIntEquals(tc, 3, adt_bytearray_length(array));
+
+   CuAssertIntEquals(tc, 0xFF, adt_bytearray_pop(array));
+   CuAssertUIntEquals(tc, 2, adt_bytearray_length(array));
+   CuAssertIntEquals(tc, 0x7F, adt_bytearray_pop(array));
+   CuAssertUIntEquals(tc, 1, adt_bytearray_length(array));
+   CuAssertIntEquals(tc, 0x00, adt_bytearray_pop(array));
+   CuAssertUIntEquals(tc, 0, adt_bytearray_length(array));
+   CuAssertTrue(tc, adt_bytearray_is_empty(array));
+   CuAssertIntEquals(tc, -1, adt_bytearray_pop(array));
+
+   adt_bytearray_delete(array);
 }
 

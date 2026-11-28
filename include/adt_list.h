@@ -331,6 +331,15 @@ adt_error_t adt_u32List_insert_before(adt_u32List_t *self, adt_u32List_elem_t *p
 adt_error_t adt_u32List_insert_after(adt_u32List_t *self, adt_u32List_elem_t *pIter, uint32_t item);
 
 /**
+ * \brief Removes the first occurrence of item from the list.
+ *
+ * \param self Pointer to the list.
+ * \param item Value to remove.
+ * \return true if found and removed, false otherwise.
+ */
+bool adt_u32List_remove(adt_u32List_t *self, const uint32_t item);
+
+/**
  * \brief Removes the specified node from the list.
  *
  * \param self Pointer to the list.
@@ -345,6 +354,22 @@ void adt_u32List_erase(adt_u32List_t *self, adt_u32List_elem_t *pIter);
  * \return true if empty or self is NULL, false otherwise.
  */
 bool adt_u32List_is_empty(const adt_u32List_t *self);
+
+/**
+ * \brief Returns the value stored in the first node.
+ *
+ * \param self Pointer to the list.
+ * \return First element value, or 0 if the list is empty or self is NULL.
+ */
+uint32_t adt_u32List_first(const adt_u32List_t *self);
+
+/**
+ * \brief Returns the value stored in the last node.
+ *
+ * \param self Pointer to the list.
+ * \return Last element value, or 0 if the list is empty or self is NULL.
+ */
+uint32_t adt_u32List_last(const adt_u32List_t *self);
 
 /**
  * \brief Returns the first iterator node of the list.

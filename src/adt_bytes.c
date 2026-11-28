@@ -121,6 +121,11 @@ uint32_t adt_bytes_length(const adt_bytes_t *self)
    return 0;
 }
 
+bool adt_bytes_is_empty(const adt_bytes_t *self)
+{
+   return (self == NULL) || (self->dataLen == 0u);
+}
+
 const uint8_t* adt_bytes_const_data(const adt_bytes_t *self)
 {
    if (self != NULL)
@@ -144,12 +149,35 @@ bool adt_bytes_equals(const adt_bytes_t *self, const adt_bytes_t *other)
    bool retval = false;
    if ( (self != NULL) && (other != NULL) && (self->dataLen == other->dataLen) )
    {
-      if ( memcmp(self->dataBuf, other->dataBuf, self->dataLen) == 0)
+      if (self->dataLen == 0u)
       {
          retval = true;
       }
+      else if ( (self->dataBuf != NULL) && (other->dataBuf != NULL) )
+      {
+         if ( memcmp(self->dataBuf, other->dataBuf, self->dataLen) == 0 )
+         {
+            retval = true;
+         }
+      }
    }
    return retval;
+}
+
+bool adt_bytes_data_equals(const adt_bytes_t *self, const uint8_t *data, const uint32_t num_bytes)
+{
+   if ( (self != NULL) && (self->dataLen == num_bytes) )
+   {
+      if (num_bytes == 0u)
+      {
+         return true;
+      }
+      if ( (self->dataBuf != NULL) && (data != NULL) )
+      {
+         return (memcmp(self->dataBuf, data, num_bytes) == 0);
+      }
+   }
+   return false;
 }
 
 

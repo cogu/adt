@@ -191,6 +191,10 @@ uint32_t adt_stack_size(const adt_stack_t *self){
    return 0;
 }
 
+bool adt_stack_is_empty(const adt_stack_t *self){
+   return (self == NULL) || (self->u32CurLen == 0u);
+}
+
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTIONS

@@ -176,6 +176,16 @@ void adt_rbfs_clear(adt_rbfs_t* rbf)
    rbf->u16NumElem = 0;
 }
 
+bool adt_rbfs_is_empty(const adt_rbfs_t *rbf)
+{
+   return (rbf == NULL) || (rbf->u16NumElem == 0u);
+}
+
+bool adt_rbfs_is_full(const adt_rbfs_t *rbf)
+{
+   return (rbf != NULL) && (rbf->u16NumElem >= rbf->u16MaxNumElem);
+}
+
 adt_error_t adt_rbfu16_create(adt_rbfu16_t* rbf, uint16_t* u16Buffer, uint16_t u16NumElem){
    if ((rbf != NULL) && (u16Buffer != NULL) && (u16NumElem > 0)){
       rbf->u16Buffer = u16Buffer;
@@ -243,6 +253,35 @@ uint16_t adt_rbfu16_length(const adt_rbfu16_t* rbf){
       return rbf->u16NumElem;
    }
    return 0;
+}
+
+uint16_t adt_rbfu16_free(const adt_rbfu16_t *rbf)
+{
+   if (rbf != NULL)
+   {
+      return (uint16_t)(rbf->u16MaxNumElem - rbf->u16NumElem);
+   }
+   return 0u;
+}
+
+void adt_rbfu16_clear(adt_rbfu16_t *rbf)
+{
+   if (rbf != NULL)
+   {
+      rbf->u16ReadPtr = rbf->u16Buffer;
+      rbf->u16WritePtr = rbf->u16Buffer;
+      rbf->u16NumElem = 0u;
+   }
+}
+
+bool adt_rbfu16_is_empty(const adt_rbfu16_t *rbf)
+{
+   return (rbf == NULL) || (rbf->u16NumElem == 0u);
+}
+
+bool adt_rbfu16_is_full(const adt_rbfu16_t *rbf)
+{
+   return (rbf != NULL) && (rbf->u16NumElem >= rbf->u16MaxNumElem);
 }
 
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
@@ -458,6 +497,16 @@ void adt_rbfh_clear(adt_rbfh_t* self)
       self->u8ReadPtr = self->u8WritePtr = self->u8AllocBuf;
       self->u16NumElem = 0;
    }
+}
+
+bool adt_rbfh_is_empty(const adt_rbfh_t *self)
+{
+   return (self == NULL) || (self->u16NumElem == 0u);
+}
+
+bool adt_rbfh_is_full(const adt_rbfh_t *self)
+{
+   return (self != NULL) && (self->u16NumElem >= self->u16MaxNumElem);
 }
 
 #endif

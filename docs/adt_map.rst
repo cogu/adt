@@ -139,6 +139,8 @@ Operations & Query
 
 .. doxygenfunction:: adt_u16Map_size
 
+.. doxygenfunction:: adt_u16Map_is_empty
+
 .. doxygenfunction:: adt_u16Map_clear
 
 .. doxygenfunction:: adt_u16Map_remove_val

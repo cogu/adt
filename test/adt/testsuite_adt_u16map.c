@@ -492,6 +492,30 @@ void test_adt_u16Map_destructor_control(CuTest* tc){
    adt_u16Map_destroy(&map_with_dtor);
 }
 
+void test_adt_u16Map_is_empty(CuTest* tc){
+   CuAssertTrue(tc, adt_u16Map_is_empty(NULL));
+
+   adt_u16MapElem_t elems[4];
+   adt_u16Map_t map;
+   adt_u16Map_create(&map, elems, 4, NULL);
+   CuAssertTrue(tc, adt_u16Map_is_empty(&map));
+
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_u16Map_insert(&map, 1, (void*) 10));
+   CuAssertTrue(tc, !adt_u16Map_is_empty(&map));
+
+   adt_u16MapElem_t *elem = adt_u16Map_find(&map, 1);
+   CuAssertPtrNotNull(tc, elem);
+   adt_u16Map_remove(&map, elem);
+   CuAssertTrue(tc, adt_u16Map_is_empty(&map));
+
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_u16Map_insert(&map, 2, (void*) 20));
+   CuAssertTrue(tc, !adt_u16Map_is_empty(&map));
+   adt_u16Map_clear(&map);
+   CuAssertTrue(tc, adt_u16Map_is_empty(&map));
+
+   adt_u16Map_destroy(&map);
+}
+
 CuSuite* testsuite_adt_u16Map(void)
 {
    CuSuite* suite = CuSuiteNew();
@@ -511,6 +535,7 @@ CuSuite* testsuite_adt_u16Map(void)
 #endif
    SUITE_ADD_TEST(suite, test_adt_u16Map_errors);
    SUITE_ADD_TEST(suite, test_adt_u16Map_destructor_control);
+   SUITE_ADD_TEST(suite, test_adt_u16Map_is_empty);
 
    return suite;
 }

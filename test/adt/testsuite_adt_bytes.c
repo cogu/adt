@@ -32,6 +32,8 @@ static void test_adt_bytes_const_data(CuTest *tc);
 static void test_adt_bytes_bytearray(CuTest *tc);
 static void test_adt_bytes_clone(CuTest *tc);
 static void test_adt_bytes_vdelete(CuTest *tc);
+static void test_adt_bytes_is_empty(CuTest *tc);
+static void test_adt_bytes_data_equals(CuTest *tc);
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTION PROTOTYPES
@@ -47,6 +49,8 @@ CuSuite *testsuite_adt_bytes(void) {
   SUITE_ADD_TEST(suite, test_adt_bytes_bytearray);
   SUITE_ADD_TEST(suite, test_adt_bytes_clone);
   SUITE_ADD_TEST(suite, test_adt_bytes_vdelete);
+  SUITE_ADD_TEST(suite, test_adt_bytes_is_empty);
+  SUITE_ADD_TEST(suite, test_adt_bytes_data_equals);
 
   return suite;
 }
@@ -137,4 +141,46 @@ static void test_adt_bytes_vdelete(CuTest *tc) {
   adt_bytes_t *bytes = adt_bytes_new_cstr("cleanup");
   CuAssertUIntEquals(tc, 7, adt_bytes_length(bytes));
   adt_bytes_vdelete((void *)bytes);
+}
+
+static void test_adt_bytes_is_empty(CuTest *tc) {
+  CuAssertTrue(tc, adt_bytes_is_empty(NULL));
+
+  adt_bytes_t *empty = adt_bytes_new(NULL, 0);
+  CuAssertPtrNotNull(tc, empty);
+  CuAssertTrue(tc, adt_bytes_is_empty(empty));
+
+  adt_bytes_t *non_empty = adt_bytes_new_cstr("abc");
+  CuAssertPtrNotNull(tc, non_empty);
+  CuAssertTrue(tc, !adt_bytes_is_empty(non_empty));
+
+  adt_bytes_delete(empty);
+  adt_bytes_delete(non_empty);
+}
+
+static void test_adt_bytes_data_equals(CuTest *tc) {
+  const uint8_t data[] = {10, 20, 30, 40};
+  const uint8_t diff[] = {10, 20, 99, 40};
+
+  adt_bytes_t *bytes = adt_bytes_new(data, sizeof(data));
+  adt_bytes_t *empty1 = adt_bytes_new(NULL, 0);
+  adt_bytes_t *empty2 = adt_bytes_new(NULL, 0);
+  CuAssertPtrNotNull(tc, bytes);
+  CuAssertPtrNotNull(tc, empty1);
+  CuAssertPtrNotNull(tc, empty2);
+
+  CuAssertTrue(tc, adt_bytes_equals(empty1, empty2));
+  CuAssertTrue(tc, adt_bytes_data_equals(empty1, NULL, 0));
+  CuAssertTrue(tc, adt_bytes_data_equals(empty1, data, 0));
+  CuAssertTrue(tc, !adt_bytes_data_equals(empty1, data, 1));
+
+  CuAssertTrue(tc, !adt_bytes_data_equals(NULL, data, sizeof(data)));
+  CuAssertTrue(tc, !adt_bytes_data_equals(bytes, NULL, sizeof(data)));
+  CuAssertTrue(tc, adt_bytes_data_equals(bytes, data, sizeof(data)));
+  CuAssertTrue(tc, !adt_bytes_data_equals(bytes, diff, sizeof(diff)));
+  CuAssertTrue(tc, !adt_bytes_data_equals(bytes, data, sizeof(data) - 1));
+
+  adt_bytes_delete(bytes);
+  adt_bytes_delete(empty1);
+  adt_bytes_delete(empty2);
 }

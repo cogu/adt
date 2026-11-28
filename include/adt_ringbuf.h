@@ -15,6 +15,7 @@
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
 #include <stdint.h>
+#include <stdbool.h>
 #include "adt_error.h"
 
 #ifdef __cplusplus
@@ -166,6 +167,22 @@ uint16_t adt_rbfs_free(const adt_rbfs_t* rbf);
 void adt_rbfs_clear(adt_rbfs_t* rbf);
 
 /**
+ * Checks if the static ring buffer is empty.
+ *
+ * @param rbf Pointer to the ring buffer.
+ * @return true if empty or rbf is NULL, false otherwise.
+ */
+bool adt_rbfs_is_empty(const adt_rbfs_t *rbf);
+
+/**
+ * Checks if the static ring buffer is full.
+ *
+ * @param rbf Pointer to the ring buffer.
+ * @return true if full, false otherwise or if rbf is NULL.
+ */
+bool adt_rbfs_is_full(const adt_rbfs_t *rbf);
+
+/**
  * Initializes an embedded uint16_t ring buffer with caller-provided storage.
  *
  * @param rbf Pointer to the adt_rbfu16_t structure to initialize.
@@ -209,6 +226,37 @@ adt_error_t adt_rbfu16_peek(const adt_rbfu16_t* rbf, uint16_t* u16Data);
  * @return Number of stored elements.
  */
 uint16_t adt_rbfu16_length(const adt_rbfu16_t* rbf);
+
+/**
+ * Returns the remaining capacity (free slots) in the uint16_t ring buffer.
+ *
+ * @param rbf Pointer to the ring buffer.
+ * @return Number of additional elements that can be inserted before full, or 0 if rbf is NULL.
+ */
+uint16_t adt_rbfu16_free(const adt_rbfu16_t *rbf);
+
+/**
+ * Clears the uint16_t ring buffer, resetting element count and read/write pointers.
+ *
+ * @param rbf Pointer to the ring buffer.
+ */
+void adt_rbfu16_clear(adt_rbfu16_t *rbf);
+
+/**
+ * Checks if the uint16_t ring buffer is empty.
+ *
+ * @param rbf Pointer to the ring buffer.
+ * @return true if empty or rbf is NULL, false otherwise.
+ */
+bool adt_rbfu16_is_empty(const adt_rbfu16_t *rbf);
+
+/**
+ * Checks if the uint16_t ring buffer is full.
+ *
+ * @param rbf Pointer to the ring buffer.
+ * @return true if full, false otherwise or if rbf is NULL.
+ */
+bool adt_rbfu16_is_full(const adt_rbfu16_t *rbf);
 
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
 /**
@@ -329,6 +377,22 @@ uint16_t adt_rbfh_free(const adt_rbfh_t* self);
  * @param self Pointer to the ring buffer.
  */
 void adt_rbfh_clear(adt_rbfh_t* self);
+
+/**
+ * Checks if the heap-managed ring buffer is empty.
+ *
+ * @param self Pointer to the ring buffer.
+ * @return true if empty or self is NULL, false otherwise.
+ */
+bool adt_rbfh_is_empty(const adt_rbfh_t *self);
+
+/**
+ * Checks if the heap-managed ring buffer has reached its maximum element capacity.
+ *
+ * @param self Pointer to the ring buffer.
+ * @return true if full, false otherwise or if self is NULL.
+ */
+bool adt_rbfh_is_full(const adt_rbfh_t *self);
 
 # ifdef UNIT_TEST
 uint16_t adt_rbfh_nextLen(uint16_t wanted);

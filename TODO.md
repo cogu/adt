@@ -17,39 +17,39 @@ Containers supporting dynamic heap allocation (`_new` / `_delete`) should provid
 
 ---
 
-## 2. Missing Emptiness Checks (`_is_empty`)
+## 2. Missing Emptiness Checks (`_is_empty`) (Completed)
 
 While `_is_empty(const T *self) -> bool` is present in `adt_ary`, `adt_list`, `adt_u32List`, `adt_u32Set`, `adt_hash`, and `adt_str`, several containers lack this standard check:
 
-- [ ] **`adt_stack_is_empty(const adt_stack_t *self)`** in `include/adt_stack.h` & `src/adt_stack.c`
-- [ ] **`adt_bytearray_is_empty(const adt_bytearray_t *self)`** in `include/adt_bytearray.h` & `src/adt_bytearray.c`
-- [ ] **`adt_bytes_is_empty(const adt_bytes_t *self)`** in `include/adt_bytes.h` & `src/adt_bytes.c`
-- [ ] **`adt_u16Map_is_empty(const adt_u16Map_t *self)`** in `include/adt_map.h` & `src/adt_map.c`
-- [ ] **Ring buffer emptiness and fullness checks** in `include/adt_ringbuf.h` & `src/adt_ringbuf.c`:
+- [x] **`adt_stack_is_empty(const adt_stack_t *self)`** in `include/adt_stack.h` & `src/adt_stack.c`
+- [x] **`adt_bytearray_is_empty(const adt_bytearray_t *self)`** in `include/adt_bytearray.h` & `src/adt_bytearray.c`
+- [x] **`adt_bytes_is_empty(const adt_bytes_t *self)`** in `include/adt_bytes.h` & `src/adt_bytes.c`
+- [x] **`adt_u16Map_is_empty(const adt_u16Map_t *self)`** in `include/adt_map.h` & `src/adt_map.c`
+- [x] **Ring buffer emptiness and fullness checks** in `include/adt_ringbuf.h` & `src/adt_ringbuf.c`:
   - `adt_rbfs_is_empty(const adt_rbfs_t *rbf)` & `adt_rbfs_is_full(const adt_rbfs_t *rbf)`
   - `adt_rbfu16_is_empty(const adt_rbfu16_t *rbf)` & `adt_rbfu16_is_full(const adt_rbfu16_t *rbf)`
   - `adt_rbfh_is_empty(const adt_rbfh_t *self)` & `adt_rbfh_is_full(const adt_rbfh_t *self)`
 
 ---
 
-## 3. Sibling Container Asymmetries
+## 3. Sibling Container Asymmetries (Completed)
 
 ### A. `adt_list` vs `adt_u32List` (`include/adt_list.h`)
-- [ ] **`adt_u32List_first(const adt_u32List_t *self)`** & **`adt_u32List_last(const adt_u32List_t *self)`**:
+- [x] **`adt_u32List_first(const adt_u32List_t *self)`** & **`adt_u32List_last(const adt_u32List_t *self)`**:
   - `adt_list` provides `adt_list_first()` and `adt_list_last()`, but `adt_u32List` requires manual iteration.
-- [ ] **`adt_u32List_remove(adt_u32List_t *self, uint32_t item)`**:
+- [x] **`adt_u32List_remove(adt_u32List_t *self, uint32_t item)`**:
   - `adt_list` provides search-and-remove by value (`adt_list_remove`), whereas `adt_u32List` only provides `adt_u32List_erase` by node pointer.
 
 ### B. `adt_bytearray` vs `adt_bytes` (`include/adt_bytearray.h`, `include/adt_bytes.h`)
-- [ ] **`adt_bytes_data_equals(const adt_bytes_t *self, const uint8_t *data, uint32_t dataLen)`**:
+- [x] **`adt_bytes_data_equals(const adt_bytes_t *self, const uint8_t *data, uint32_t dataLen)`**:
   - `adt_bytearray` supports raw buffer comparison via `adt_bytearray_data_equals`, but `adt_bytes` only supports comparison with another `adt_bytes_t` object.
-- [ ] **`adt_bytearray_pop(adt_bytearray_t *self)`**:
+- [x] **`adt_bytearray_pop(adt_bytearray_t *self)`**:
   - `adt_bytearray` has `push()` for appending single bytes, but lacks a corresponding `pop()` (which is present in `adt_str`).
 
 ### C. Ring Buffer Parity (`include/adt_ringbuf.h`)
-- [ ] **`adt_rbfu16_clear(adt_rbfu16_t *rbf)`**:
+- [x] **`adt_rbfu16_clear(adt_rbfu16_t *rbf)`**:
   - Present in `adt_rbfs` and `adt_rbfh`, but missing in `adt_rbfu16`.
-- [ ] **`adt_rbfu16_free(const adt_rbfu16_t *rbf)`**:
+- [x] **`adt_rbfu16_free(const adt_rbfu16_t *rbf)`**:
   - Present in `adt_rbfs` and `adt_rbfh` (returns remaining free element slots), but missing in `adt_rbfu16`.
 
 ---

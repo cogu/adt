@@ -15,6 +15,7 @@
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
 #include <stdint.h>
+#include <stdbool.h>
 #include "adt_error.h"
 
 #ifdef __cplusplus
@@ -138,6 +139,14 @@ adt_error_t adt_stack_resize(adt_stack_t *self, uint32_t u32Len);
  * \return Number of elements, or 0 if self is NULL.
  */
 uint32_t adt_stack_size(const adt_stack_t *self);
+
+/**
+ * \brief Checks if the stack is empty.
+ *
+ * \param self Pointer to the stack.
+ * \return true if the stack has no elements or self is NULL, false otherwise.
+ */
+bool adt_stack_is_empty(const adt_stack_t *self);
 
 #ifdef __cplusplus
 }

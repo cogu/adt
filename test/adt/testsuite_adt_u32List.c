@@ -29,6 +29,8 @@ static void test_adt_u32List_find(CuTest* tc);
 static void test_adt_u32List_iter_prev(CuTest* tc);
 static void test_adt_u32List_vdelete(CuTest* tc);
 static void test_adt_u32List_errors(CuTest* tc);
+static void test_adt_u32List_first_last(CuTest* tc);
+static void test_adt_u32List_remove(CuTest* tc);
 
 
 /**************** Private Variable Declarations *******************/
@@ -49,6 +51,8 @@ CuSuite* testsuite_adt_u32List(void)
    SUITE_ADD_TEST(suite, test_adt_u32List_iter_prev);
    SUITE_ADD_TEST(suite, test_adt_u32List_vdelete);
    SUITE_ADD_TEST(suite, test_adt_u32List_errors);
+   SUITE_ADD_TEST(suite, test_adt_u32List_first_last);
+   SUITE_ADD_TEST(suite, test_adt_u32List_remove);
 
    return suite;
 }
@@ -357,6 +361,63 @@ static void test_adt_u32List_errors(CuTest* tc)
 
    CuAssertIntEquals(tc, ADT_NO_ERROR, adt_u32List_insert_before(list, elem, 5));
    CuAssertIntEquals(tc, ADT_NO_ERROR, adt_u32List_insert_after(list, elem, 15));
+
+   adt_u32List_delete(list);
+}
+
+static void test_adt_u32List_first_last(CuTest* tc)
+{
+   CuAssertUIntEquals(tc, 0u, adt_u32List_first(NULL));
+   CuAssertUIntEquals(tc, 0u, adt_u32List_last(NULL));
+
+   adt_u32List_t *list = adt_u32List_new();
+   CuAssertPtrNotNull(tc, list);
+   CuAssertUIntEquals(tc, 0u, adt_u32List_first(list));
+   CuAssertUIntEquals(tc, 0u, adt_u32List_last(list));
+
+   adt_u32List_insert(list, 42u);
+   CuAssertUIntEquals(tc, 42u, adt_u32List_first(list));
+   CuAssertUIntEquals(tc, 42u, adt_u32List_last(list));
+
+   adt_u32List_insert(list, 99u);
+   adt_u32List_insert(list, 7u);
+   CuAssertUIntEquals(tc, 42u, adt_u32List_first(list));
+   CuAssertUIntEquals(tc, 7u, adt_u32List_last(list));
+
+   adt_u32List_delete(list);
+}
+
+static void test_adt_u32List_remove(CuTest* tc)
+{
+   CuAssertTrue(tc, !adt_u32List_remove(NULL, 10u));
+
+   adt_u32List_t *list = adt_u32List_new();
+   CuAssertPtrNotNull(tc, list);
+   CuAssertTrue(tc, !adt_u32List_remove(list, 10u));
+
+   adt_u32List_insert(list, 10u);
+   adt_u32List_insert(list, 20u);
+   adt_u32List_insert(list, 30u);
+   adt_u32List_insert(list, 20u);
+   CuAssertIntEquals(tc, 4, adt_u32List_length(list));
+
+   // Removing non-existent value returns false
+   CuAssertTrue(tc, !adt_u32List_remove(list, 99u));
+   CuAssertIntEquals(tc, 4, adt_u32List_length(list));
+
+   // Removes first occurrence of 20u only
+   CuAssertTrue(tc, adt_u32List_remove(list, 20u));
+   CuAssertIntEquals(tc, 3, adt_u32List_length(list));
+   CuAssertUIntEquals(tc, 10u, adt_u32List_first(list));
+   CuAssertUIntEquals(tc, 20u, adt_u32List_last(list));
+
+   // Remove first and last
+   CuAssertTrue(tc, adt_u32List_remove(list, 10u));
+   CuAssertUIntEquals(tc, 30u, adt_u32List_first(list));
+   CuAssertTrue(tc, adt_u32List_remove(list, 20u));
+   CuAssertUIntEquals(tc, 30u, adt_u32List_last(list));
+   CuAssertTrue(tc, adt_u32List_remove(list, 30u));
+   CuAssertTrue(tc, adt_u32List_is_empty(list));
 
    adt_u32List_delete(list);
 }

@@ -65,6 +65,8 @@ Capacity & Sizing
 
 .. doxygenfunction:: adt_stack_size
 
+.. doxygenfunction:: adt_stack_is_empty
+
 .. doxygenfunction:: adt_stack_reserve
 
 .. doxygenfunction:: adt_stack_resize

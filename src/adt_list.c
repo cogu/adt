@@ -534,6 +534,20 @@ adt_error_t adt_u32List_insert_after(adt_u32List_t *self, adt_u32List_elem_t *pI
    return ADT_NO_ERROR;
 }
 
+bool adt_u32List_remove(adt_u32List_t *self, const uint32_t item)
+{
+   if (self != NULL)
+   {
+      adt_u32List_elem_t *iter = adt_u32List_find(self, item);
+      if (iter != NULL)
+      {
+         adt_u32List_erase(self, iter);
+         return true;
+      }
+   }
+   return false;
+}
+
 /**
  * Removes the item pointed to by the iterator. The iterator must be pointing to an element in this list (obviously).
  */
@@ -584,6 +598,24 @@ bool adt_u32List_is_empty(const adt_u32List_t *self)
       return (bool) (self->pFirst == NULL);
    }
    return false;
+}
+
+uint32_t adt_u32List_first(const adt_u32List_t *self)
+{
+   if ((self != NULL) && (self->pFirst != NULL))
+   {
+      return self->pFirst->item;
+   }
+   return 0u;
+}
+
+uint32_t adt_u32List_last(const adt_u32List_t *self)
+{
+   if ((self != NULL) && (self->pLast != NULL))
+   {
+      return self->pLast->item;
+   }
+   return 0u;
 }
 
 adt_u32List_elem_t *adt_u32List_iter_first(const adt_u32List_t *self)

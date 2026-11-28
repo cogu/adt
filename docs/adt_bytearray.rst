@@ -69,6 +69,8 @@ Capacity & Size
 
 .. doxygenfunction:: adt_bytearray_length
 
+.. doxygenfunction:: adt_bytearray_is_empty
+
 .. doxygenfunction:: adt_bytearray_resize
 
 .. doxygenfunction:: adt_bytearray_reserve
@@ -92,6 +94,8 @@ Modification
 .. doxygenfunction:: adt_bytearray_append
 
 .. doxygenfunction:: adt_bytearray_push
+
+.. doxygenfunction:: adt_bytearray_pop
 
 .. doxygenfunction:: adt_bytearray_trim_left
 

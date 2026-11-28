@@ -183,6 +183,14 @@ adt_u16MapElem_t* adt_u16Map_find_exact(adt_u16Map_t *self, uint16_t key, const 
 uint32_t adt_u16Map_size(const adt_u16Map_t *self);
 
 /**
+ * Checks if the map is empty.
+ *
+ * @param self Pointer to the map.
+ * @return true if the map has no elements or self is NULL, false otherwise.
+ */
+bool adt_u16Map_is_empty(const adt_u16Map_t *self);
+
+/**
  * Initializes the internal iterator at the specified element (or the first element if NULL/out of bounds).
  *
  * @param self Pointer to the map.

@@ -172,6 +172,14 @@ adt_error_t adt_bytearray_resize(adt_bytearray_t *self, uint32_t u32NewLen);
 adt_error_t adt_bytearray_push(adt_bytearray_t *self, uint8_t value);
 
 /**
+ * \brief Removes and returns the last byte from the array.
+ *
+ * \param self Pointer to the byte array.
+ * \return The removed byte value (0..255), or -1 if the array is empty or self is NULL.
+ */
+int adt_bytearray_pop(adt_bytearray_t *self);
+
+/**
  * \brief Returns a direct pointer to the underlying mutable byte buffer.
  *
  * \param self Pointer to the byte array.
@@ -194,6 +202,14 @@ uint8_t const* adt_bytearray_const_data(adt_bytearray_t const* self);
  * \return Number of bytes, or 0 if self is NULL.
  */
 uint32_t adt_bytearray_length(const adt_bytearray_t *self);
+
+/**
+ * \brief Checks if the byte array is empty.
+ *
+ * \param self Pointer to the byte array.
+ * \return true if the array has length 0 or self is NULL, false otherwise.
+ */
+bool adt_bytearray_is_empty(const adt_bytearray_t *self);
 
 /**
  * \brief Resets the length of the array to 0 without deallocating the underlying buffer.

@@ -99,6 +99,10 @@ static void test_adt_rbfs_basic(CuTest* tc)
    CuAssertIntEquals(tc, ADT_NO_ERROR, res);
    CuAssertUIntEquals(tc, 0, adt_rbfs_size(&rbf));
    CuAssertUIntEquals(tc, 5, adt_rbfs_free(&rbf));
+   CuAssertTrue(tc, adt_rbfs_is_empty(NULL));
+   CuAssertTrue(tc, !adt_rbfs_is_full(NULL));
+   CuAssertTrue(tc, adt_rbfs_is_empty(&rbf));
+   CuAssertTrue(tc, !adt_rbfs_is_full(&rbf));
 
    // Underflow on empty
    uint32_t val = 0;
@@ -119,6 +123,8 @@ static void test_adt_rbfs_basic(CuTest* tc)
    }
    CuAssertUIntEquals(tc, 5, adt_rbfs_size(&rbf));
    CuAssertUIntEquals(tc, 0, adt_rbfs_free(&rbf));
+   CuAssertTrue(tc, !adt_rbfs_is_empty(&rbf));
+   CuAssertTrue(tc, adt_rbfs_is_full(&rbf));
 
    // Overflow
    val = 99;
@@ -156,8 +162,11 @@ static void test_adt_rbfs_basic(CuTest* tc)
    val = 100;
    adt_rbfs_insert(&rbf, (const uint8_t*)&val);
    CuAssertUIntEquals(tc, 1, adt_rbfs_size(&rbf));
+   CuAssertTrue(tc, !adt_rbfs_is_empty(&rbf));
+   CuAssertTrue(tc, !adt_rbfs_is_full(&rbf));
    adt_rbfs_clear(&rbf);
    CuAssertUIntEquals(tc, 0, adt_rbfs_size(&rbf));
+   CuAssertTrue(tc, adt_rbfs_is_empty(&rbf));
 }
 
 static void test_adt_rbfu16_basic(CuTest* tc)
@@ -172,6 +181,12 @@ static void test_adt_rbfu16_basic(CuTest* tc)
 
    CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfu16_create(&rbf, raw_buf, 5));
    CuAssertUIntEquals(tc, 0, adt_rbfu16_length(&rbf));
+   CuAssertUIntEquals(tc, 5, adt_rbfu16_free(&rbf));
+   CuAssertUIntEquals(tc, 0, adt_rbfu16_free(NULL));
+   CuAssertTrue(tc, adt_rbfu16_is_empty(NULL));
+   CuAssertTrue(tc, !adt_rbfu16_is_full(NULL));
+   CuAssertTrue(tc, adt_rbfu16_is_empty(&rbf));
+   CuAssertTrue(tc, !adt_rbfu16_is_full(&rbf));
 
    // Underflow
    uint16_t val = 0;
@@ -190,6 +205,9 @@ static void test_adt_rbfu16_basic(CuTest* tc)
       CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfu16_insert(&rbf, (uint16_t)(i * 10)));
    }
    CuAssertUIntEquals(tc, 5, adt_rbfu16_length(&rbf));
+   CuAssertUIntEquals(tc, 0, adt_rbfu16_free(&rbf));
+   CuAssertTrue(tc, !adt_rbfu16_is_empty(&rbf));
+   CuAssertTrue(tc, adt_rbfu16_is_full(&rbf));
 
    // Overflow
    CuAssertIntEquals(tc, ADT_OVERFLOW_ERROR, adt_rbfu16_insert(&rbf, 60));
@@ -217,7 +235,21 @@ static void test_adt_rbfu16_basic(CuTest* tc)
       CuAssertUIntEquals(tc, expected[i], val);
    }
    CuAssertUIntEquals(tc, 0, adt_rbfu16_length(&rbf));
+   CuAssertUIntEquals(tc, 5, adt_rbfu16_free(&rbf));
+   CuAssertTrue(tc, adt_rbfu16_is_empty(&rbf));
+   CuAssertTrue(tc, !adt_rbfu16_is_full(&rbf));
    CuAssertIntEquals(tc, ADT_UNDERFLOW_ERROR, adt_rbfu16_remove(&rbf, &val));
+
+   // Test clear
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfu16_insert(&rbf, 100));
+   CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfu16_insert(&rbf, 200));
+   CuAssertUIntEquals(tc, 2, adt_rbfu16_length(&rbf));
+   CuAssertUIntEquals(tc, 3, adt_rbfu16_free(&rbf));
+   adt_rbfu16_clear(&rbf);
+   adt_rbfu16_clear(NULL);
+   CuAssertUIntEquals(tc, 0, adt_rbfu16_length(&rbf));
+   CuAssertUIntEquals(tc, 5, adt_rbfu16_free(&rbf));
+   CuAssertTrue(tc, adt_rbfu16_is_empty(&rbf));
 }
 
 #if (!defined(ADT_NO_HEAP_MEM) || (ADT_NO_HEAP_MEM == 0))
@@ -380,6 +412,10 @@ static void test_adt_rbfh_limits(CuTest* tc)
    uint32_t outValue;
    uint32_t expectedSize = 0;
    adt_rbfh_create(&buf, sizeof(uint32_t));
+   CuAssertTrue(tc, adt_rbfh_is_empty(NULL));
+   CuAssertTrue(tc, !adt_rbfh_is_full(NULL));
+   CuAssertTrue(tc, adt_rbfh_is_empty(&buf));
+   CuAssertTrue(tc, !adt_rbfh_is_full(&buf));
    CuAssertUIntEquals(tc, 0, adt_rbfh_length(&buf));
    CuAssertUIntEquals(tc, USHRT_MAX, adt_rbfh_free(&buf));
    for (i=0;i<USHRT_MAX;i++)
@@ -387,6 +423,8 @@ static void test_adt_rbfh_limits(CuTest* tc)
       CuAssertIntEquals(tc, ADT_NO_ERROR, adt_rbfh_insert(&buf, (uint8_t*) &i));
       CuAssertUIntEquals(tc, ++expectedSize, adt_rbfh_length(&buf));
    }
+   CuAssertTrue(tc, !adt_rbfh_is_empty(&buf));
+   CuAssertTrue(tc, adt_rbfh_is_full(&buf));
    CuAssertIntEquals(tc, ADT_OVERFLOW_ERROR, adt_rbfh_insert(&buf, (uint8_t*) &i));
    CuAssertUIntEquals(tc, USHRT_MAX, buf.u16AllocLen);
    CuAssertUIntEquals(tc, 0, adt_rbfh_free(&buf));
@@ -397,6 +435,8 @@ static void test_adt_rbfh_limits(CuTest* tc)
       CuAssertUIntEquals(tc, i, outValue);
       CuAssertUIntEquals(tc, --expectedSize, adt_rbfh_length(&buf));
    }
+   CuAssertTrue(tc, adt_rbfh_is_empty(&buf));
+   CuAssertTrue(tc, !adt_rbfh_is_full(&buf));
    CuAssertIntEquals(tc, ADT_UNDERFLOW_ERROR, adt_rbfh_remove(&buf, (uint8_t*) &outValue));
    CuAssertUIntEquals(tc, USHRT_MAX, adt_rbfh_free(&buf));
 

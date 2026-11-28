@@ -106,6 +106,14 @@ void adt_bytes_vdelete(void *arg);
 uint32_t adt_bytes_length(const adt_bytes_t *self);
 
 /**
+ * \brief Checks if the bytes object is empty.
+ *
+ * \param self Pointer to the bytes object.
+ * \return true if the bytes object has length 0 or self is NULL, false otherwise.
+ */
+bool adt_bytes_is_empty(const adt_bytes_t *self);
+
+/**
  * \brief Returns a read-only pointer to the underlying byte buffer.
  *
  * \param self Pointer to the bytes object.
@@ -129,6 +137,16 @@ struct adt_bytearray_tag *adt_bytes_bytearray(const adt_bytes_t *self);
  * \return true if contents and length match, false otherwise.
  */
 bool adt_bytes_equals(const adt_bytes_t *self, const adt_bytes_t *other);
+
+/**
+ * \brief Compares the bytes object content with an external raw buffer.
+ *
+ * \param self Pointer to the bytes object.
+ * \param data Pointer to external byte buffer.
+ * \param num_bytes Length of external buffer in bytes.
+ * \return true if object length equals num_bytes and byte contents match, false otherwise.
+ */
+bool adt_bytes_data_equals(const adt_bytes_t *self, const uint8_t *data, const uint32_t num_bytes);
 
 #ifdef __cplusplus
 }

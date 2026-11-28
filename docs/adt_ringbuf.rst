@@ -194,6 +194,10 @@ Static Element Ringbuffer (adt_rbfs) API
 
 .. doxygenfunction:: adt_rbfs_clear
 
+.. doxygenfunction:: adt_rbfs_is_empty
+
+.. doxygenfunction:: adt_rbfs_is_full
+
 Embedded uint16 Ringbuffer (adt_rbfu16) API
 -------------------------------------------
 
@@ -206,6 +210,14 @@ Embedded uint16 Ringbuffer (adt_rbfu16) API
 .. doxygenfunction:: adt_rbfu16_peek
 
 .. doxygenfunction:: adt_rbfu16_length
+
+.. doxygenfunction:: adt_rbfu16_free
+
+.. doxygenfunction:: adt_rbfu16_clear
+
+.. doxygenfunction:: adt_rbfu16_is_empty
+
+.. doxygenfunction:: adt_rbfu16_is_full
 
 Heap-Managed Ringbuffer (adt_rbfh) API
 --------------------------------------
@@ -235,3 +247,7 @@ Heap-Managed Ringbuffer (adt_rbfh) API
 .. doxygenfunction:: adt_rbfh_free
 
 .. doxygenfunction:: adt_rbfh_clear
+
+.. doxygenfunction:: adt_rbfh_is_empty
+
+.. doxygenfunction:: adt_rbfh_is_full

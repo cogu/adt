@@ -144,9 +144,15 @@ Operations
 
 .. doxygenfunction:: adt_u32List_insert_after
 
+.. doxygenfunction:: adt_u32List_remove
+
 .. doxygenfunction:: adt_u32List_erase
 
 .. doxygenfunction:: adt_u32List_clear
+
+.. doxygenfunction:: adt_u32List_first
+
+.. doxygenfunction:: adt_u32List_last
 
 .. doxygenfunction:: adt_u32List_is_empty
 
