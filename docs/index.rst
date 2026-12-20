@@ -15,6 +15,7 @@ It offers a comprehensive suite of container data structures ranging from generi
    adt_streambuffer
    adt_ary
    adt_str
+   adt_utf8
    adt_hash
    adt_stack
    adt_list
@@ -65,6 +66,11 @@ Below is a summary of all data structures provided by the ADT library:
      - Characters (``char*``)
      - Yes
      - Dynamic string container managing UTF-8 and ASCII text.
+   * - :doc:`adt_utf8 <adt_utf8>`
+     - ``adt_utf8.h``
+     - Bytes (``uint8_t``)
+     - No
+     - Zero-heap RFC-3629 UTF-8 code-point decoder and validator.
    * - :c:type:`adt_hash_t`
      - ``adt_hash.h``
      - Objects (``void*``)

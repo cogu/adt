@@ -29,6 +29,7 @@ CuSuite *testsuite_adt_bytes(void);
 CuSuite *testsuite_adt_error(void);
 CuSuite *testsuite_adt_partition(void);
 CuSuite *testsuite_adt_range_list(void);
+CuSuite *testsuite_adt_utf8(void);
 
 void RunAllTests(void)
 {
@@ -51,6 +52,7 @@ void RunAllTests(void)
   CuSuiteAddSuite(suite, testsuite_adt_error());
   CuSuiteAddSuite(suite, testsuite_adt_partition());
   CuSuiteAddSuite(suite, testsuite_adt_range_list());
+  CuSuiteAddSuite(suite, testsuite_adt_utf8());
 
 
   CuSuiteRun(suite);

@@ -87,6 +87,7 @@ set (ADT_HEADER_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/include/adt_stack.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/adt_streambuffer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/adt_str.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/adt_utf8.h
 )
 
 set (ADT_SOURCE_LIST
@@ -105,6 +106,7 @@ set (ADT_SOURCE_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/src/adt_stack.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/adt_streambuffer.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/adt_str.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/adt_utf8.c
 )
 
 add_library(adt ${ADT_SOURCE_LIST} ${ADT_HEADER_LIST})
@@ -139,6 +141,7 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
                 test/adt/testsuite_adt_stack.c
                 test/adt/testsuite_adt_streambuffer.c
                 test/adt/testsuite_adt_str.c
+                test/adt/testsuite_adt_utf8.c
                 test/adt/testsuite_adt_u32List.c
                 test/adt/testsuite_adt_u32Set.c
                 test/adt/testsuite_adt_u16map.c

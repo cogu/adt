@@ -16,6 +16,7 @@
 //////////////////////////////////////////////////////////////////////////////
 #include "adt_bytearray.h"
 #include "adt_error.h"
+#include "adt_utf8.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -33,9 +34,6 @@ typedef uint8_t adt_str_encoding_t;
 #define ADT_STR_ENCODING_ASCII ((adt_str_encoding_t)1u) // all characters in string are in the range 0..127
 #define ADT_STR_ENCODING_UTF8 ((adt_str_encoding_t)2u) // string is encoded using utf-8
 #define ADT_STR_ENCODING_UTF16 ((adt_str_encoding_t)3u) // string is encoded using utf-16
-
-#define ADT_UTF8_INVALID_ARGUMENT -1
-#define ADT_UTF8_INVALID_ENCODING -2
 
 typedef struct adt_str_tag
 {
@@ -441,7 +439,6 @@ int adt_str_vlt(const void *a, const void *b);
 
 #ifdef UNIT_TEST
 adt_str_encoding_t adt_utf8_checkEncodingAndSize(const uint8_t *str_buf, const int32_t max_buf_len, int32_t *str_size);
-int32_t adt_utf8_readCodePoint(const uint8_t *str_buf, const int32_t buf_len, int *code_point);
 void adt_str_test_fail_next_alloc(const bool enable);
 #endif
 

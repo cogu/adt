@@ -45,7 +45,6 @@
 static int32_t adt_str_calcSize(const int32_t cur_size, const int32_t new_size);
 DYN_STATIC adt_str_encoding_t adt_utf8_checkEncodingAndSize(
   const uint8_t *str_buf, const int32_t max_buf_len, int32_t *str_size);
-DYN_STATIC int32_t adt_utf8_readCodePoint(const uint8_t *str_buf, const int32_t buf_len, int *code_point);
 static int adt_str_lt_ascii(const adt_str_t *self, const adt_str_t *other);
 static int adt_str_lt_utf8(const adt_str_t *self, const adt_str_t *other);
 
@@ -820,7 +819,7 @@ int32_t adt_str_length(const adt_str_t *self)
       while (remain > 0)
       {
         int code_point = 0;
-        const int32_t size = adt_utf8_readCodePoint(p, remain, &code_point);
+        const int32_t size = adt_utf8_read_code_point(p, remain, &code_point);
         if (size <= 0)
         {
           retval = -1;
@@ -1087,7 +1086,7 @@ DYN_STATIC adt_str_encoding_t adt_utf8_checkEncodingAndSize(
       {
         avail = max_buf_len - size;
       }
-      const int32_t seq_len = adt_utf8_readCodePoint(p, avail, &code_point);
+      const int32_t seq_len = adt_utf8_read_code_point(p, avail, &code_point);
       if (seq_len <= 0)
       {
         *str_size = 0;
@@ -1100,74 +1099,6 @@ DYN_STATIC adt_str_encoding_t adt_utf8_checkEncodingAndSize(
   }
   *str_size = size;
   return retval;
-}
-
-DYN_STATIC int32_t adt_utf8_readCodePoint(const uint8_t *str_buf, const int32_t buf_len, int *code_point)
-{
-  if ((str_buf == NULL) || (buf_len < 0) || (code_point == NULL))
-  {
-    return ADT_UTF8_INVALID_ARGUMENT;
-  }
-  if (buf_len == 0)
-  {
-    return 0;
-  }
-
-  const uint8_t lead = str_buf[0];
-  if (lead < 0x80u)
-  {
-    *code_point = (int)lead;
-    return 1;
-  }
-
-  int32_t expected_len = 0;
-  uint32_t tmp = 0u;
-  if ((lead >= 0xC2u) && (lead <= 0xDFu))
-  {
-    expected_len = 2;
-    tmp = (uint32_t)(lead & 0x1Fu);
-  }
-  else if ((lead >= 0xE0u) && (lead <= 0xEFu))
-  {
-    expected_len = 3;
-    tmp = (uint32_t)(lead & 0x0Fu);
-  }
-  else if ((lead >= 0xF0u) && (lead <= 0xF4u))
-  {
-    expected_len = 4;
-    tmp = (uint32_t)(lead & 0x07u);
-  }
-  else
-  {
-    return ADT_UTF8_INVALID_ENCODING;
-  }
-
-  const int32_t check_len = (buf_len < expected_len) ? buf_len : expected_len;
-  for (int32_t i = 1; i < check_len; i++)
-  {
-    const uint8_t cont = str_buf[i];
-    if ((cont & 0xC0u) != 0x80u)
-    {
-      return ADT_UTF8_INVALID_ENCODING;
-    }
-    if (i == 1)
-    {
-      if (((lead == 0xE0u) && (cont < 0xA0u)) || ((lead == 0xEDu) && (cont > 0x9Fu)) ||
-        ((lead == 0xF0u) && (cont < 0x90u)) || ((lead == 0xF4u) && (cont > 0x8Fu)))
-      {
-        return ADT_UTF8_INVALID_ENCODING;
-      }
-    }
-    tmp = (tmp << 6u) | (uint32_t)(cont & 0x3Fu);
-  }
-
-  if (buf_len < expected_len)
-  {
-    return 0; // not enough bytes in buffer, try again later
-  }
-
-  *code_point = (int)tmp;
-  return expected_len;
 }
 
 static int adt_str_lt_ascii(const adt_str_t *self, const adt_str_t *other)
@@ -1224,8 +1155,8 @@ static int adt_str_lt_utf8(const adt_str_t *self, const adt_str_t *other)
     {
       int left_code_point = 0;
       int right_code_point = 0;
-      const int32_t left_size = adt_utf8_readCodePoint(str_left, remain_left, &left_code_point);
-      const int32_t right_size = adt_utf8_readCodePoint(str_right, remain_right, &right_code_point);
+      const int32_t left_size = adt_utf8_read_code_point(str_left, remain_left, &left_code_point);
+      const int32_t right_size = adt_utf8_read_code_point(str_right, remain_right, &right_code_point);
       if ((left_size <= 0) || (right_size <= 0))
       {
         return -1; // failed to read a code point
